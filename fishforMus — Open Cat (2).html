@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>fishforMus — Open Cat</title>
+  <style>
+    :root {
+      --paper: #fbf5e9;
+      --paper-2: #f3e8d4;
+      --card: #fffcf5;
+      --border: #e0ccb0;
+      --border-dark: #d4bea0;
+      --wood: #8c5a3c;
+      --wood-dark: #5c3820;
+      --accent: #e07a3f;
+      --accent-dark: #be5b22;
+      --sage: #5c8a60;
+      --text-main: #3e2d21;
+      --text-muted: #7c6654;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #3b322b 0%, #1d1814 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #phone-frame {
+      position: relative;
+      width: 100vw;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 240, 220, 0.14);
+    }
+
+    @media (min-width: 480px) and (min-height: 700px) {
+      #phone-frame {
+        height: 95dvh;
+        border-radius: 34px;
+        border: 6px solid #4a3a2e;
+      }
+    }
+
+    #top-hud {
+      position: relative;
+      z-index: 20;
+      padding: 8px 10px 6px;
+      background: rgba(247, 238, 220, 0.96);
+      border-bottom: 2px solid #e3d0b5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-hud {
+      background: rgba(255, 250, 240, 0.95);
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 0 var(--border-dark);
+      border-radius: 16px;
+    }
+
+    .hud-clock {
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hud-time-line {
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .hud-bar-wrap {
+      width: 52px;
+      height: 5px;
+      background: #e5d5bc;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    #hud-day-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f4a261, #7ca87c, #485678);
+      border-radius: 99px;
+    }
+
+    .hud-jl {
+      padding: 4px 9px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff7e2;
+      border-color: #e7cb83;
+      flex-shrink: 0;
+    }
+
+    #hud-jl-count {
+      font-size: 12px;
+      font-weight: 900;
+      color: #69420a;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hud-btn {
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    #main-content {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-scroll {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px 12px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .screen-scroll::-webkit-scrollbar { width: 5px; }
+    .screen-scroll::-webkit-scrollbar-thumb { background: #d5c1a8; border-radius: 99px; }
+
+    .hidden { display: none !important; }
+
+    .paper-card {
+      background: var(--card);
+      border: 2px solid #e3d0b5;
+      border-radius: 18px;
+      box-shadow: 0 3px 0 #d7c3a6;
+    }
+
+    .tactile-btn {
+      transition: transform 0.08s ease, filter 0.12s ease;
+      box-shadow: 0 3px 0 rgba(62, 45, 33, 0.22);
+      cursor: pointer;
+      border: none;
+    }
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(62, 45, 33, 0.22);
+    }
+    .tactile-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #river-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      touch-action: none;
+    }
+
+    #river-canvas, #home-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #river-hint-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: 62%;
+      z-index: 10;
+      background: rgba(62, 45, 33, 0.84);
+      color: var(--paper);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 99px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    #river-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-pill {
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #daily-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #dc2626;
+    }
+
+    #btn-drill-ice {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: linear-gradient(180deg, #4ea8de, #2b6cb0);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 10px 20px;
+      border-radius: 99px;
+      border: 2px solid #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(43, 108, 176, 0.35);
+      white-space: nowrap;
+    }
+
+    #btn-winter-afk {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: linear-gradient(180deg, #f4a261, #d96b27);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 99px;
+      border: 2px solid #ffedd5;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(217, 107, 39, 0.38);
+      white-space: nowrap;
+    }
+
+    #bite-callout {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #btn-bite-tap {
+      background: rgba(255, 250, 240, 0.96);
+      border: 2px solid #b99b78;
+      border-radius: 18px;
+      padding: 10px 16px;
+      min-width: 214px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #bite-callout-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #bite-tension-wrap {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: #e6dac6;
+      border-radius: 99px;
+      border: 2px solid #bda588;
+      overflow: hidden;
+    }
+
+    #bite-green-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(106, 176, 90, 0.88);
+      border-left: 2px solid #2e5f23;
+      border-right: 2px solid #2e5f23;
+    }
+
+    #bite-cursor-pin {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #14100d;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
+    }
+
+    #spin-reel-zone {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #spin-status-pill {
+      padding: 3px 11px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    #spin-wheel {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 250, 240, 0.90);
+      border: 4px solid #e07a3f;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #spin-wheel-handle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #5c3820;
+      border: 2px solid #f7c852;
+      left: 40px;
+      top: 8px;
+    }
+
+    #quick-controls {
+      position: absolute;
+      bottom: 16px;
+      right: 10px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .quick-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: rgba(255, 250, 240, 0.95);
+      border: 2px solid #dec8aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    }
+
+    .quick-label {
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(92, 56, 32, 0.92);
+      color: var(--paper);
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    #home-header {
+      margin: 8px 12px 0;
+      padding: 10px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    #home-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    #home-cat-speech {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 250, 240, 0.95);
+      border: 2px solid #dfc8aa;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    #home-buttons {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 174px;
+    }
+
+    .home-act-btn {
+      background: rgba(255, 250, 240, 0.96);
+      border: 2px solid #d8c1a4;
+      border-radius: 16px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .tab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tab-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .tab-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 11px;
+      font-weight: 900;
+      background: #fff7e2;
+      border: 1.5px solid #e7cb83;
+      padding: 3px 10px;
+      border-radius: 99px;
+      color: #734b0c;
+      white-space: nowrap;
+    }
+
+    .shop-subtabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      background: #eadcc5;
+      padding: 4px;
+      border-radius: 16px;
+    }
+
+    .shop-subtab {
+      border: none;
+      background: transparent;
+      padding: 6px 1px;
+      border-radius: 12px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .shop-subtab.active {
+      background: var(--card);
+      color: var(--text-main);
+      font-weight: 900;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    #album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .list-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #e98d54, #d6682e);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .btn-sage {
+      background: var(--sage);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 9px 14px;
+      border-radius: 12px;
+    }
+
+    .btn-soft {
+      background: #efe2ce;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      background: #f7eedc;
+      border-top: 2px solid var(--border);
+      padding: 4px 4px max(6px, env(safe-area-inset-bottom));
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 2px;
+      border-radius: 14px;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .dock-btn.active {
+      background: #efe0c6;
+      color: var(--accent-dark);
+    }
+
+    .dock-icon { font-size: 18px; line-height: 1; }
+    .dock-lbl { font-size: 9px; font-weight: 900; margin-top: 2px; }
+
+    .dock-center-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: -18px;
+    }
+
+    #btn-dock-locations {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f39558 0%, #d6682e 100%);
+      border: 3px solid var(--paper);
+      box-shadow: 0 4px 12px rgba(190, 91, 34, 0.45);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    #btn-dock-locations:active { transform: scale(0.95); }
+
+    #locations-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      background: rgba(43, 32, 24, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 72px;
+    }
+    #locations-drawer.open { display: flex; }
+
+    #locations-list {
+      width: 248px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(251, 245, 233, 0.98);
+      border: 2px solid var(--border-dark);
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .loc-drawer-item {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fffaf0;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .loc-drawer-item.active { border-color: var(--accent); background: #fff0e2; }
+    .loc-drawer-item.locked { opacity: 0.7; }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(43, 32, 24, 0.74);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 320px;
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-list-box {
+      width: 100%;
+      max-width: 340px;
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 11px 12px;
+      border-bottom: 1.5px solid #e5d3b9;
+      background: #f8efe0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    @keyframes floatToast {
+      0% { transform: translate(-50%, 0) scale(0.92); opacity: 1; }
+      100% { transform: translate(-50%, -38px) scale(1.04); opacity: 0; }
+    }
+    .toast-anim {
+      animation: floatToast 1.7s ease-out forwards;
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      z-index: 50;
+      background: var(--text-main);
+      color: var(--paper);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 99px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, -2px); }
+    }
+    .shake-now { animation: screenShake 0.25s linear; }
+
+    .text-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #dfc8aa;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+<div id="phone-frame">
+  <header id="top-hud">
+    <div class="pill-hud hud-clock">
+      <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="#fffaf0" stroke="#8c5a3c" stroke-width="2.6" />
+        <path d="M18 18 L18 4 A14 14 0 0 1 32 18 Z" fill="rgba(224,122,63,0.18)" />
+        <line id="clock-hand-hour" x1="18" y1="18" x2="18" y2="11" stroke="#3e2d21" stroke-width="2.4" stroke-linecap="round" />
+        <line id="clock-hand-min" x1="18" y1="18" x2="18" y2="8" stroke="#c94b28" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="2" fill="#3e2d21" />
+      </svg>
+      <div>
+        <div class="hud-time-line"><span id="hud-time-str">08:30</span> • <span id="hud-phase-name">Утро</span></div>
+        <div class="hud-bar-wrap"><div id="hud-day-bar"></div></div>
+      </div>
+    </div>
+
+    <div class="pill-hud hud-jl">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#f7c852" stroke="#c78016" stroke-width="2" />
+        <circle cx="9" cy="9.4" r="1.3" fill="#824906" />
+        <circle cx="12" cy="8.1" r="1.3" fill="#824906" />
+        <circle cx="15" cy="9.4" r="1.3" fill="#824906" />
+        <path d="M9.1 14.3c0-1.4 1.3-2.4 2.9-2.4s2.9 1 2.9 2.4c0 1-.8 1.6-1.6 1.6-.5 0-.8-.2-1.3-.2s-.8.2-1.3.2c-.8 0-1.6-.6-1.6-1.6z" fill="#824906" />
+      </svg>
+      <span id="hud-jl-count">40</span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-open-basket" class="tactile-btn pill-hud hud-btn" title="Садок">
+        <span>🧺</span><span id="hud-basket-count">0/10</span>
+      </button>
+      <button id="btn-open-ach" class="tactile-btn pill-hud hud-btn" title="Достижения">
+        <span>🏆</span><span id="hud-ach-badge">0/6</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="screen-river" class="screen">
+      <div id="river-top-right">
+        <button id="btn-open-daily" class="tactile-btn pill-hud mini-pill" style="color:#b9601e;">
+          <span>🔥</span><span id="hud-streak-val">0</span><span id="daily-dot"></span>
+        </button>
+        <div class="pill-hud mini-pill">
+          <span id="weather-icon">☀️</span><span id="weather-name">Ясно</span>
+        </div>
+      </div>
+
+      <div id="river-canvas-box">
+        <canvas id="river-canvas"></canvas>
+        <div id="river-hint-pill">Свайпни вверх или тапни по воде для заброса</div>
+
+        <button id="btn-drill-ice" class="tactile-btn hidden">
+          <span>🧊</span><span>БУРИТЬ ЛУНКУ</span>
+        </button>
+
+        <button id="btn-winter-afk" class="tactile-btn hidden">
+          <span>🎣</span><span>ПОСТАВИТЬ УДОЧКУ (АФК)</span>
+        </button>
+
+        <div id="bite-callout" class="hidden">
+          <div id="btn-bite-tap">
+            <div id="bite-callout-title"><span>👆</span><span>КЛЁВ! ТАП</span></div>
+            <div id="bite-tension-wrap">
+              <div id="bite-green-zone" style="left:32%; width:36%;"></div>
+              <div id="bite-cursor-pin" style="left:50%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="spin-reel-zone" class="hidden">
+          <div id="spin-status-pill" class="pill-hud">Дистанция: <span id="spin-dist-val">0</span>м • <span id="spin-status-val">Крути пальцем по кругу</span></div>
+          <div id="spin-wheel">
+            <div id="spin-wheel-handle"></div>
+            <div style="text-align:center; pointer-events:none;">
+              <div style="font-size:18px; line-height:1;">🌀</div>
+              <div style="font-size:9px; font-weight:900; color:#7c6654; margin-top:2px;">КАТУШКА</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="quick-controls">
+          <button id="btn-quick-chum" class="quick-btn tactile-btn">
+            <div class="quick-icon-box"><span id="quick-chum-icon">🍞</span></div>
+            <span id="quick-chum-label" class="quick-label">ХЛЕБ</span>
+          </button>
+          <button id="btn-quick-rod" class="quick-btn tactile-btn">
+            <div class="quick-icon-box"><span id="quick-rod-icon">🎣</span></div>
+            <span id="quick-rod-label" class="quick-label">ПОПЛАВОК</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-home" class="screen hidden">
+      <div id="home-header" class="paper-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:900;">
+          <span>🐾 <span id="home-cat-title">Стадия 1: Крошечный котёнок</span></span>
+          <span id="home-cat-name-badge" style="font-size:10px; padding:2px 8px; border-radius:99px; background:#fde8cf; color:#b9601e;">Рыжик</span>
+        </div>
+        <div style="width:100%; height:8px; background:#eadbc3; border-radius:99px; overflow:hidden; margin:6px 0;">
+          <div id="home-cat-bar" style="height:100%; width:10%; background:linear-gradient(90deg,#f4a261,#e07a3f); border-radius:99px; transition:width 0.3s;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#7c6654;">
+          <span>Кормлений: <b id="home-feeds-val">0</b>/<b id="home-feeds-req">3</b></span>
+          <span>Качество: <b id="home-qual-val">0</b>/<b id="home-qual-req">150</b> очк.</span>
+        </div>
+      </div>
+
+      <div id="home-canvas-wrap">
+        <canvas id="home-canvas"></canvas>
+        <div id="home-cat-speech">Мяу! Поймай мне свежую рыбку 🐟</div>
+        <div id="home-buttons">
+          <button id="btn-home-pet" class="tactile-btn home-act-btn">
+            <span>✋</span><span>ПОГЛАДИТЬ</span>
+            <span id="pet-badge-jl" style="margin-left:auto; font-size:9px; background:#ffe5e5; color:#c92a2a; padding:2px 6px; border-radius:99px;">♥ +5</span>
+          </button>
+          <button id="btn-home-play" class="tactile-btn home-act-btn">
+            <span>🧶</span><span>ПОИГРАТЬ</span>
+            <span id="play-badge-jl" style="margin-left:auto; font-size:9px; background:#e3f0e3; color:#2f5732; padding:2px 6px; border-radius:99px;">+10</span>
+          </button>
+          <button id="btn-home-feed" class="tactile-btn home-act-btn" style="background:linear-gradient(180deg,#e98d54,#d6682e); border-color:#b5501c; color:#fff;">
+            <span>🥣</span><span id="btn-home-feed-text">ПОКОРМИТЬ (0)</span>
+          </button>
+          <button id="btn-home-sleep" class="tactile-btn home-act-btn" style="background:#4b5870; border-color:#313b4d; color:#f7fafc; justify-content:center;">
+            <span>🌙</span><span>СПАТЬ • ДО УТРА</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-quests" class="screen hidden">
+      <div class="screen-scroll">
+        <div class="tab-header">
+          <div>
+            <h2 class="tab-title">📋 Квесты и бонусы</h2>
+            <p class="tab-sub">День <span id="quests-tab-day-num">1</span> • Серия: <span id="quests-tab-streak">0</span> дн.</p>
+          </div>
+          <span id="quests-tab-badge" class="badge-pill">0/3</span>
+        </div>
+
+        <div id="quests-bonuses" class="paper-card" style="padding:10px; display:flex; flex-direction:column; gap:5px;"></div>
+
+        <div class="tab-header" style="margin-top:4px;">
+          <span style="font-size:12px; font-weight:900;">📅 Ежедневные задания</span>
+        </div>
+        <div id="daily-quests-list" class="list-col"></div>
+
+        <div class="tab-header" style="margin-top:6px;">
+          <span style="font-size:12px; font-weight:900;">♾️ Вечные задания</span>
+          <button id="btn-reroll-eternal" class="tactile-btn btn-soft" style="font-size:10px;">🔄 Обновить (100 ЖЛ)</button>
+        </div>
+        <div id="eternal-quests-list" class="list-col"></div>
+      </div>
+    </section>
+
+    <section id="screen-shop" class="screen hidden">
+      <div class="screen-scroll">
+        <div class="tab-header">
+          <div>
+            <h2 class="tab-title">🛒 Магазин</h2>
+            <p class="tab-sub">Снасти, товары, скины, наживки, прикорм и карты</p>
+          </div>
+          <span id="shop-owned-count" class="badge-pill">0/14</span>
+        </div>
+        <div class="shop-subtabs">
+          <button class="shop-subtab active" data-sub="rods">Снасти</button>
+          <button class="shop-subtab" data-sub="goods">Товары</button>
+          <button class="shop-subtab" data-sub="skins">Скины</button>
+          <button class="shop-subtab" data-sub="baits">Наживки</button>
+          <button class="shop-subtab" data-sub="chums">Прикорм</button>
+          <button class="shop-subtab" data-sub="locs">Карты</button>
+        </div>
+        <div id="shop-list" class="list-col"></div>
+      </div>
+    </section>
+
+    <section id="screen-album" class="screen hidden">
+      <div class="screen-scroll">
+        <div class="tab-header">
+          <div>
+            <h2 class="tab-title">📖 Альбом улова</h2>
+            <p class="tab-sub">🥉 +10 ЖЛ • 🥈 +25 ЖЛ • 🥇 +50 ЖЛ при кормлении</p>
+          </div>
+          <span id="album-progress-pill" class="badge-pill">0/69</span>
+        </div>
+        <div id="album-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen hidden">
+      <div class="screen-scroll">
+        <div class="tab-header">
+          <h2 class="tab-title">⚙️ Настройки</h2>
+          <button id="btn-save-settings" class="tactile-btn btn-sage">Сохранить ✓</button>
+        </div>
+
+        <div class="paper-card" style="padding:12px; display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:10px; font-weight:900; color:#7c6654; text-transform:uppercase;">Имя кота</label>
+          <input id="set-cat-name" type="text" maxlength="16" class="text-input" />
+        </div>
+
+        <div class="paper-card" style="padding:12px; display:flex; flex-direction:column; gap:9px;">
+          <label class="setting-row"><span>🎵 Музыка и звуки</span><input id="set-sound-toggle" type="checkbox" checked /></label>
+          <div style="display:flex; flex-direction:column; gap:3px; font-size:11px; font-weight:800;">
+            <div class="setting-row"><span>🎶 Громкость музыки</span><span id="set-music-vol-val" style="color:#be5b22;">70%</span></div>
+            <input id="set-music-vol" type="range" min="0" max="100" value="70" />
+            <div class="setting-row" style="margin-top:4px;"><span>🔊 Громкость эффектов</span><span id="set-sfx-vol-val" style="color:#be5b22;">85%</span></div>
+            <input id="set-sfx-vol" type="range" min="0" max="100" value="85" />
+          </div>
+          <label class="setting-row"><span>💡 Подсказки для новичков</span><input id="set-hints-toggle" type="checkbox" checked /></label>
+          <label class="setting-row"><span>📳 Вибрация при поклёвке</span><input id="set-vibro-toggle" type="checkbox" checked /></label>
+          <label class="setting-row"><span>🔔 Напоминания кота</span><input id="set-notif-toggle" type="checkbox" checked /></label>
+        </div>
+
+        <div class="paper-card" style="padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; font-weight:900;">💬 Поддержка fishforMus</div>
+          <p style="margin:0; font-size:11px; font-weight:700; color:#7c6654;">Нашли баг или есть идея? Заходите в наш Discord!</p>
+          <a href="https://discord.gg/tpkGHNHAY" target="_blank" rel="noopener noreferrer" class="tactile-btn" style="text-align:center; background:#5865F2; color:#fff; font-size:12px; font-weight:900; padding:10px; border-radius:12px; text-decoration:none;">
+            Открыть Discord-сервер
+          </a>
+        </div>
+
+        <div class="paper-card" style="padding:12px; display:flex; flex-direction:column; gap:7px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button id="btn-export-save" class="btn-soft">📤 Экспорт JSON</button>
+            <button id="btn-import-save" class="btn-soft">📥 Импорт JSON</button>
+          </div>
+          <textarea id="save-io-box" class="text-input hidden" style="height:76px; font-family:monospace; font-size:10px;" placeholder="Вставьте JSON сохранения..."></textarea>
+          <button id="btn-apply-import" class="tactile-btn btn-sage hidden">Применить импорт</button>
+          <button id="btn-wipe-save" class="btn-soft" style="color:#b91c1c; background:#fee2e2;">Сбросить сохранение</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="locations-drawer">
+      <div id="locations-list"></div>
+    </div>
+  </main>
+
+  <nav id="bottom-dock">
+    <button class="dock-btn" data-tab="quests">
+      <span class="dock-icon">📋</span><span class="dock-lbl">КВЕСТЫ</span>
+    </button>
+    <button class="dock-btn" data-tab="shop">
+      <span class="dock-icon">🛒</span><span class="dock-lbl">МАГАЗИН</span>
+    </button>
+    <div class="dock-center-wrap">
+      <button id="btn-dock-locations" aria-label="Локации">
+        <span style="font-size:20px; line-height:1;">🗺️</span>
+        <span style="font-size:8px; font-weight:900; margin-top:2px;">ЛОКАЦИИ</span>
+      </button>
+    </div>
+    <button class="dock-btn" data-tab="album">
+      <span class="dock-icon">📖</span><span class="dock-lbl">АЛЬБОМ</span>
+    </button>
+    <button class="dock-btn" data-tab="settings">
+      <span class="dock-icon">⚙️</span><span class="dock-lbl">НАСТРОЙКИ</span>
+    </button>
+  </nav>
+
+  <div id="modal-intro" class="modal-backdrop hidden">
+    <div class="paper-card modal-box" style="position:relative;">
+      <button id="btn-skip-intro" class="btn-soft" style="position:absolute; top:10px; right:10px; font-size:10px; padding:4px 8px;">Пропустить ⏭</button>
+      <div style="width:72px; height:72px; border-radius:50%; background:#fde8cf; border:4px solid #f4bc7c; display:flex; align-items:center; justify-content:center; font-size:36px; margin-top:8px;">🐱</div>
+      <h1 style="margin:4px 0 0; font-size:18px; font-weight:900;">fishforMus</h1>
+      <p style="margin:0; font-size:12px; font-weight:600; color:#6e5847; line-height:1.4;">
+        Утром ты нашёл на пороге маленького рыжего котёнка. Забери его домой, дай имя и налови свежей рыбки!
+      </p>
+      <input id="intro-name-input" type="text" maxlength="16" value="Рыжик" class="text-input" />
+      <button id="btn-start-intro" class="tactile-btn btn-primary" style="width:100%; padding:11px; font-size:13px;">Начать рыбалку 🎣</button>
+    </div>
+  </div>
+
+  <div id="modal-catch" class="modal-backdrop hidden">
+    <div class="paper-card modal-box">
+      <div id="catch-tier-pill" style="font-size:11px; font-weight:900; padding:3px 12px; border-radius:99px; background:#fef3c7; color:#92400e;">🥈 Средний улов</div>
+      <div id="catch-emoji" style="font-size:58px; margin:4px 0;">🐟</div>
+      <h3 id="catch-title" style="margin:0; font-size:18px; font-weight:900;">Карась</h3>
+      <p id="catch-meta" style="margin:0; font-size:12px; font-weight:700; color:#7c6654;"></p>
+      <div id="catch-badge-note" class="hidden" style="width:100%; background:#fff7e2; border:1.5px solid #e7cb83; border-radius:12px; padding:7px; font-size:11px; font-weight:800; color:#7a4f0a;">
+        ✨ Новый значок в Альбоме! (+<span id="catch-badge-jl">25</span> ЖЛ при кормлении)
+      </div>
+      <button id="btn-close-catch" class="tactile-btn btn-sage" style="width:100%;">Отлично!</button>
+    </div>
+  </div>
+
+  <div id="modal-daily" class="modal-backdrop hidden">
+    <div class="paper-card modal-list-box">
+      <div class="modal-header">
+        <span>📅 Награды • <span id="daily-streak-badge" style="color:#c94b28;">🔥 0 дн.</span></span>
+        <button id="btn-close-daily" class="btn-soft" style="padding:3px 9px;">✕</button>
+      </div>
+      <div id="daily-grid" style="padding:12px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>
+      <div style="padding:0 12px 12px;">
+        <button id="btn-claim-daily" class="tactile-btn btn-primary" style="width:100%;">Забрать награду дня</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-ach" class="modal-backdrop hidden">
+    <div class="paper-card modal-list-box">
+      <div class="modal-header">
+        <span>🏆 Достижения</span>
+        <button id="btn-close-ach" class="btn-soft" style="padding:3px 9px;">✕</button>
+      </div>
+      <div id="ach-list" class="list-col" style="padding:12px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="modal-basket" class="modal-backdrop hidden">
+    <div class="paper-card modal-list-box">
+      <div class="modal-header">
+        <span>🧺 Садок (<span id="basket-modal-num">0/10</span>)</span>
+        <button id="btn-close-basket" class="btn-soft" style="padding:3px 9px;">✕</button>
+      </div>
+      <div id="basket-list" class="list-col" style="padding:12px; overflow-y:auto; flex:1;"></div>
+      <div style="padding:9px 12px; background:#f3e8d4; border-top:1.5px solid #e5d3b9; font-size:12px; font-weight:800; display:flex; justify-content:space-between;">
+        <span>Оценка улова:</span>
+        <span style="color:#be5b22; font-weight:900;"><span id="basket-est-jl">0</span> ЖЛ</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-feed-summary" class="modal-backdrop hidden">
+    <div class="paper-card modal-box">
+      <div style="font-size:42px;">😻</div>
+      <h3 style="margin:0; font-size:16px; font-weight:900;"><span id="feed-cat-name">Рыжик</span> вкусно поужинал!</h3>
+      <p id="feed-desc" style="margin:0; font-size:12px; font-weight:700; color:#7c6654;"></p>
+      <div style="width:100%; background:#fff7e2; border:2px solid #e7cb83; border-radius:14px; padding:10px; font-size:12px; display:flex; flex-direction:column; gap:4px;">
+        <div class="setting-row"><span>За рыбу из садка:</span><span style="font-weight:900;"><span id="feed-base-jl">0</span> ЖЛ</span></div>
+        <div class="setting-row"><span>Значки Альбома:</span><span style="font-weight:900; color:#c78016;">+<span id="feed-album-jl">0</span> ЖЛ</span></div>
+        <div style="border-top:1px solid #e7d4a8; margin:2px 0;"></div>
+        <div class="setting-row" style="font-size:14px; font-weight:900;"><span>Итого:</span><span style="color:#be5b22;">+<span id="feed-total-jl">0</span> ЖЛ</span></div>
+        <div class="setting-row" style="font-size:11px; color:#4b754e;"><span>Очки роста кота:</span><span>+<span id="feed-qual-pts">0</span> очк.</span></div>
+      </div>
+      <button id="btn-double-bonus" class="tactile-btn" style="width:100%; background:linear-gradient(90deg,#f6bd60,#f28482); color:#3e2d21; font-size:11px; font-weight:900; padding:10px; border-radius:12px;">
+        <span id="double-bonus-text">✨ ×2 ЖЛ за кормление (раз в 20 мин)</span>
+      </button>
+      <button id="btn-close-feed" class="tactile-btn btn-sage" style="width:100%;">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DAY_DURATION_SEC = 600;
+  const DOUBLE_CD_MS = 20 * 60 * 1000;
+  const SAVE_KEY = 'fishformus_save_v4';
+
+  const LOCATIONS = [
+    { id: 'river',  name: 'Тихая речка',  icon: '🌿', skyTop: '#6da5cf', skyBot: '#e9f0f2', waterTop: '#6c98b0', waterBot: '#395f75', treeCol: '#3f6342', treeDark: '#264029' },
+    { id: 'lake',   name: 'Лесное озеро', icon: '🌲', skyTop: '#6c9eb5', skyBot: '#e2eadc', waterTop: '#4e7d71', waterBot: '#27463e', treeCol: '#2e5940', treeDark: '#1b3827' },
+    { id: 'winter', name: 'Зимний лес',   icon: '❄️', skyTop: '#90b4d4', skyBot: '#edf4f7', waterTop: '#cfe4f0', waterBot: '#9abed4', treeCol: '#486b68', treeDark: '#2f4a48' },
+    { id: 'sea',    name: 'Море',         icon: '⛵', skyTop: '#539bd4', skyBot: '#f9e6d2', waterTop: '#2a8ab0', waterBot: '#0e4766', treeCol: '#597a63', treeDark: '#3c5443' }
+  ];
+
+  const WEATHERS = [
+    { id: 'clear', name: 'Ясно',           icon: '☀️', waitMult: 1.00, rareBoost: 0.00, weightBonus: 0.00 },
+    { id: 'fog',   name: 'Утренний туман', icon: '🌫️', waitMult: 1.12, rareBoost: 0.14, weightBonus: 0.08 },
+    { id: 'rain',  name: 'Тихий дождь',    icon: '🌧️', waitMult: 1.10, rareBoost: 0.22, weightBonus: 0.14 },
+    { id: 'calm',  name: 'Штиль',          icon: '🍃', waitMult: 0.94, rareBoost: 0.08, weightBonus: 0.05 }
+  ];
+
+  const RARITY = {
+    common:    { label: 'Обычная',     mult: 1.0, bg: '#eee6da', fg: '#6b5848' },
+    uncommon:  { label: 'Необычная',   mult: 1.2, bg: '#dcefdc', fg: '#2f6333' },
+    rare:      { label: 'Редкая',      mult: 1.5, bg: '#dcebf7', fg: '#22598a' },
+    epic:      { label: 'Эпическая',   mult: 1.8, bg: '#f0dff5', fg: '#712b87' },
+    legendary: { label: 'Легендарная', mult: 2.2, bg: '#fde2cf', fg: '#b54414' }
+  };
+
+  const FISH_LIST = [
+    { id: 'crucian',        name: 'Карась',          loc: 'river',  rarity: 'common',    gear: 'float', baits: ['worm'],                value: 12, minKg: 0.20, maxKg: 1.5,  emoji: '🐟', note: 'Любит тихие заводи у камыша.' },
+    { id: 'rotan',          name: 'Ротан',           loc: 'river',  rarity: 'common',    gear: 'float', baits: ['worm', 'bloodworm'],   value: 14, minKg: 0.12, maxKg: 0.8,  emoji: '🐡', note: 'Часто берёт прямо под причалом.' },
+    { id: 'tench',          name: 'Линь',            loc: 'river',  rarity: 'uncommon',  gear: 'float', baits: ['bloodworm', 'maggot'], value: 22, minKg: 0.55, maxKg: 2.9,  emoji: '🐠', note: 'Осторожная рыба тёплой воды.' },
+    { id: 'pike',           name: 'Щука',            loc: 'river',  rarity: 'rare',      gear: 'spin',  baits: ['spoon', 'wobbler'],    value: 35, minKg: 1.20, maxKg: 7.5,  emoji: '🐊', note: 'Засадный хищник на блесну.' },
+    { id: 'moon_eel',       name: 'Лунный угорь',    loc: 'river',  rarity: 'epic',      gear: 'both',  baits: ['worm', 'bloodworm'],   value: 72, minKg: 1.10, maxKg: 4.8,  emoji: '🌙', note: 'Выходит только ночью!', special: 'night' },
+
+    { id: 'roach',          name: 'Плотва',          loc: 'lake',   rarity: 'common',    gear: 'float', baits: ['bloodworm', 'worm'],   value: 18, minKg: 0.15, maxKg: 0.9,  emoji: '🐟', note: 'Стайная рыбка лесного озера.' },
+    { id: 'perch',          name: 'Окунь',           loc: 'lake',   rarity: 'uncommon',  gear: 'both',  baits: ['spinner', 'bloodworm'],value: 28, minKg: 0.30, maxKg: 2.1,  emoji: '🐠', note: 'Любит вращающуюся блесну.' },
+    { id: 'bream',          name: 'Лещ',             loc: 'lake',   rarity: 'uncommon',  gear: 'float', baits: ['maggot', 'worm'],      value: 32, minKg: 0.80, maxKg: 4.2,  emoji: '🐟', note: 'Держится глубоких бровок.' },
+    { id: 'zander',         name: 'Судак',           loc: 'lake',   rarity: 'rare',      gear: 'spin',  baits: ['wobbler', 'spinner'],  value: 48, minKg: 1.50, maxKg: 6.8,  emoji: '🦈', note: 'Охотится вечером на воблер.' },
+    { id: 'catfish',        name: 'Сом',             loc: 'lake',   rarity: 'epic',      gear: 'spin',  baits: ['wobbler', 'spoon'],    value: 65, minKg: 4.00, maxKg: 18.0, emoji: '🐋', note: 'Крупный донный гигант.' },
+    { id: 'fog_bream',      name: 'Туманный лещ',    loc: 'lake',   rarity: 'rare',      gear: 'float', baits: ['maggot', 'worm'],      value: 58, minKg: 1.40, maxKg: 5.2,  emoji: '🌫️', note: 'Клюёт в утреннем тумане.', special: 'fog' },
+
+    { id: 'ruffe',          name: 'Ёрш',             loc: 'winter', rarity: 'common',    gear: 'float', baits: ['winter_bait'],         value: 25, minKg: 0.08, maxKg: 0.35, emoji: '🐡', note: 'Клюёт со дна зимних лунок.' },
+    { id: 'burbot',         name: 'Налим',           loc: 'winter', rarity: 'uncommon',  gear: 'float', baits: ['winter_bait','bloodworm'],value: 42,minKg: 1.00, maxKg: 5.5,  emoji: '🐍', note: 'Обожает ледяную воду.' },
+    { id: 'trout',          name: 'Форель',          loc: 'winter', rarity: 'rare',      gear: 'spin',  baits: ['spoon', 'balancer'],   value: 60, minKg: 0.90, maxKg: 4.5,  emoji: '🐟', note: 'Борется до последнего.' },
+    { id: 'grayling',       name: 'Хариус',          loc: 'winter', rarity: 'rare',      gear: 'both',  baits: ['balancer','winter_bait'],value: 58,minKg: 0.60, maxKg: 2.6,  emoji: '🐠', note: 'Благородная рыба чистых вод.' },
+    { id: 'taimen',         name: 'Таймень',         loc: 'winter', rarity: 'epic',      gear: 'spin',  baits: ['balancer', 'spoon'],   value: 85, minKg: 3.50, maxKg: 15.0, emoji: '🦈', note: 'Сильный речной великан!' },
+    { id: 'storm_perch',    name: 'Штормовой окунь', loc: 'winter', rarity: 'rare',      gear: 'both',  baits: ['winter_bait','balancer'],value: 76,minKg: 0.90, maxKg: 3.4,  emoji: '🌨️', note: 'Выходит в снегопад и дождь.', special: 'rain' },
+
+    { id: 'horse_mackerel', name: 'Ставрида',        loc: 'sea',    rarity: 'common',    gear: 'both',  baits: ['sea_worm', 'pilker'],  value: 35, minKg: 0.20, maxKg: 1.1,  emoji: '🐟', note: 'Шустрая морская стайная рыбка.' },
+    { id: 'mackerel',       name: 'Скумбрия',        loc: 'sea',    rarity: 'uncommon',  gear: 'spin',  baits: ['wobbler', 'pilker'],   value: 55, minKg: 0.45, maxKg: 1.9,  emoji: '🐠', note: 'Любит активную проводку.' },
+    { id: 'dorado',         name: 'Дорадо',          loc: 'sea',    rarity: 'rare',      gear: 'both',  baits: ['sea_worm', 'wobbler'], value: 75, minKg: 1.20, maxKg: 5.0,  emoji: '🐡', note: 'Яркий морской трофей.' },
+    { id: 'tuna',           name: 'Тунец',           loc: 'sea',    rarity: 'epic',      gear: 'spin',  baits: ['pilker', 'wobbler'],   value: 110,minKg: 8.50, maxKg: 36.0, emoji: '🦈', note: 'Мощнейшая океанская рыба.' },
+    { id: 'marlin',         name: 'Марлин',          loc: 'sea',    rarity: 'legendary', gear: 'spin',  baits: ['pilker', 'wobbler'],   value: 160,minKg: 19.0, maxKg: 72.0, emoji: '🗡️', note: 'Легенда открытого моря!' },
+    { id: 'deep_ray',       name: 'Глубинный скат',  loc: 'sea',    rarity: 'legendary', gear: 'both',  baits: ['pilker', 'sea_worm'],  value: 185,minKg: 12.0, maxKg: 48.0, emoji: '🌌', note: 'Приплывает ночью к пирсу.', special: 'night' }
+  ];
+
+  const FLOAT_RODS = [
+    { level: 1, name: 'Бамбуковая удочка',  cost: 0,   zone: 0.38, heavy: 0.16, desc: 'Базовая поплавочная удочка' },
+    { level: 2, name: 'Ивовая удочка',      cost: 120, zone: 0.44, heavy: 0.22, desc: '+15% ширина зелёной зоны' },
+    { level: 3, name: 'Композитная удочка', cost: 320, zone: 0.50, heavy: 0.29, desc: '+30% зоны, мягче рывки' },
+    { level: 4, name: 'Мастерская удочка',  cost: 750, zone: 0.58, heavy: 0.38, desc: '+45% зоны, чаще золотые' }
+  ];
+
+  const SPIN_RODS = [
+    { level: 0, name: 'Нет спиннинга',      cost: 0,    dist: 1.0,  reel: 1.0, desc: 'Купите Простой спиннинг' },
+    { level: 1, name: 'Простой спиннинг',   cost: 90,   dist: 1.0,  reel: 1.0, desc: 'Открывает ловлю хищников' },
+    { level: 2, name: 'Гибкий спиннинг',    cost: 260,  dist: 1.2,  reel: 1.25,desc: '+20% дальности заброса' },
+    { level: 3, name: 'Усиленный спиннинг', cost: 620,  dist: 1.4,  reel: 1.55,desc: '+40% дальности и мощи' },
+    { level: 4, name: 'Морской спиннинг',   cost: 1300, dist: 1.65, reel: 2.0, desc: '+65% дальности для моря' }
+  ];
+
+  const BAITS = [
+    { id: 'worm',        name: 'Червь',         type: 'float', cost: 0,   icon: '🪱', desc: 'Классика для речки и озера' },
+    { id: 'bloodworm',   name: 'Мотыль',        type: 'float', cost: 25,  icon: '🦟', desc: 'Ротан, линь, плотва и окунь' },
+    { id: 'maggot',      name: 'Опарыш',        type: 'float', cost: 45,  icon: '🐛', desc: 'Крупный линь и лещ' },
+    { id: 'winter_bait', name: 'Зимний мотыль', type: 'float', cost: 50,  icon: '❄️', desc: 'Для зимних лунок' },
+    { id: 'sea_worm',    name: 'Морской червь', type: 'float', cost: 75,  icon: '🦐', desc: 'Для морского пирса' },
+    { id: 'spoon',       name: 'Колеб. блесна', type: 'spin',  cost: 60,  icon: '🥄', desc: 'Щука, сом и форель' },
+    { id: 'spinner',     name: 'Вращ. блесна',  type: 'spin',  cost: 110, icon: '🌀', desc: 'Окунь и судак' },
+    { id: 'wobbler',     name: 'Воблер',        type: 'spin',  cost: 180, icon: '🐠', desc: 'Глубокая игра на хищника' },
+    { id: 'balancer',    name: 'Балансир',      type: 'spin',  cost: 220, icon: '⚓', desc: 'Зимняя форель и таймень' },
+    { id: 'pilker',      name: 'Пилькер',       type: 'spin',  cost: 340, icon: '🚀', desc: 'Тунец и марлин' }
+  ];
+
+  const CHUMS = [
+    { id: 'bread', name: 'Хлеб',            cost: 0,  icon: '🍞', waitMult: 0.85, rareBoost: 0.00, desc: '-15% ожидания поклёвки' },
+    { id: 'aroma', name: 'Ароматная смесь', cost: 40, icon: '🌿', waitMult: 0.65, rareBoost: 0.16, desc: '-35% ожидания, чаще необычная' },
+    { id: 'spice', name: 'Редкая смесь',    cost: 95, icon: '✨', waitMult: 0.50, rareBoost: 0.34, desc: '-50% ожидания, чаще редкая' }
+  ];
+
+  const ACCESS_ITEMS = [
+    { id: 'lake_pass', locId: 'lake',   name: 'Тропа к Лесному озеру',    cost: 200, icon: '🌲', desc: 'Открывает Лесное озеро' },
+    { id: 'ice_auger', locId: 'winter', name: 'Ледобур «Север»',          cost: 450, icon: '🧊', desc: 'Открывает Зимний лес и лунки' },
+    { id: 'sea_map',   locId: 'sea',    name: 'Карта прибрежных течений', cost: 900, icon: '🧭', desc: 'Открывает Море и марлина' }
+  ];
+
+  const SHOP_ITEMS = [
+    { id: 'rug_warm',      name: 'Вязаный круглый коврик', cost: 80,  icon: '🧶', desc: 'Уютный ковёр в центре Дома' },
+    { id: 'ceramic_bowl',  name: 'Керамическая миска',     cost: 120, icon: '🥣', desc: '+2 ЖЛ при поглаживании кота' },
+    { id: 'mouse_toy',     name: 'Заводная мышка',         cost: 95,  icon: '🐭', desc: 'Игрушка рядом с лежанкой' },
+    { id: 'yarn_ball',     name: 'Клубок шерсти',          cost: 70,  icon: '🧵', desc: 'Мягкий клубочек на коврике' },
+    { id: 'window_plant',  name: 'Цветок на подоконнике',  cost: 85,  icon: '🪴', desc: 'Зелень у окна в Доме' },
+    { id: 'cat_bed',       name: 'Плетёная лежанка',       cost: 160, icon: '🧺', desc: 'Тёплое местечко для сна кота' },
+    { id: 'cat_tree',      name: 'Когтеточка-домик',       cost: 240, icon: '🏰', desc: 'Башенка для игр в комнате' },
+    { id: 'wall_photo',    name: 'Картина с рыбалки',      cost: 110, icon: '🖼️', desc: 'Украшает стену Дома' },
+    { id: 'wood_stove',    name: 'Чайник на печке',        cost: 130, icon: '🫖', desc: 'Тёплый домашний уют' },
+    { id: 'extra_creel',   name: 'Большой садок (+4)',     cost: 190, icon: '🎒', desc: 'Вместимость садка до 14' },
+    { id: 'mega_creel',    name: 'Плетёный короб (+6)',    cost: 380, icon: '📦', desc: 'Вместимость садка до 20' },
+    { id: 'folding_chair', name: 'Стульчик рыбака',        cost: 170, icon: '🪑', desc: '-10% времени ожидания поклёвки' },
+    { id: 'angler_lamp',   name: 'Фонарь на причал',       cost: 210, icon: '🏮', desc: '+10% шанс золотого трофея' },
+    { id: 'scarf_gold',    name: 'Золотой медальон коту',  cost: 320, icon: '🏅', desc: 'Украшает платочек кота' }
+  ];
+
+  const CAT_SKINS = [
+    { id: 'hat_beanie',  slot: 'hat',    name: 'Вязаная шапочка', cost: 65,  icon: '🧢', color: '#457b9d', desc: 'Тёплая уютная шапочка для кота' },
+    { id: 'hat_straw',   slot: 'hat',    name: 'Шляпа рыбака',    cost: 95,  icon: '👒', color: '#e9c46a', desc: 'Летняя шляпа от солнца' },
+    { id: 'hat_ushanka', slot: 'hat',    name: 'Шапка-ушанка',    cost: 150, icon: '🪖', color: '#6b705c', desc: 'Зимняя ушанка для морозов' },
+    { id: 'hoodie_sage', slot: 'top',    name: 'Худи «Лес»',      cost: 110, icon: '🧥', color: '#5c8a60', desc: 'Мягкая кофта с капюшоном' },
+    { id: 'hoodie_berry',slot: 'top',    name: 'Свитер «Ягода»',  cost: 140, icon: '🧶', color: '#c94b4b', desc: 'Плотный вязаный свитшот' },
+    { id: 'gloves_red',  slot: 'gloves', name: 'Варежки рыбака',  cost: 75,  icon: '🧤', color: '#d62828', desc: 'Тёплые лапки на рыбалке' },
+    { id: 'gloves_gold', slot: 'gloves', name: 'Перчатки «Золото»',cost: 130,icon: '✨', color: '#e9a825', desc: 'Нарядные лапки для Дома' },
+    { id: 'acc_glasses', slot: 'acc',    name: 'Круглые очки',    cost: 85,  icon: '🕶️', color: '#2b2d42', desc: 'Стильные очки на нос коту' },
+    { id: 'acc_bow',     slot: 'acc',    name: 'Бабочка',         cost: 70,  icon: '🎀', color: '#e07a3f', desc: 'Аккуратный бантик на шее' }
+  ];
+
+  const CAT_STAGES = [
+    { stage: 1, title: 'Крошечный котёнок',    reqFeeds: 0,  reqQual: 0,    scale: 0.72 },
+    { stage: 2, title: 'Подросший котёнок',    reqFeeds: 3,  reqQual: 150,  scale: 0.86 },
+    { stage: 3, title: 'Юный кот-подросток',   reqFeeds: 7,  reqQual: 550,  scale: 1.00 },
+    { stage: 4, title: 'Статный молодой кот',  reqFeeds: 13, reqQual: 1500, scale: 1.15 },
+    { stage: 5, title: 'Большой взрослый кот', reqFeeds: 20, reqQual: 3200, scale: 1.32 }
+  ];
+
+  const DAILY_REWARDS = [
+    { day: 1, icon: '🪙', label: '+25 ЖЛ',     type: 'jl',   val: 25 },
+    { day: 2, icon: '🌿', label: 'Прикорм',    type: 'chum', val: 'aroma' },
+    { day: 3, icon: '🪙', label: '+45 ЖЛ',     type: 'jl',   val: 45 },
+    { day: 4, icon: '🪙', label: '+60 ЖЛ',     type: 'jl',   val: 60 },
+    { day: 5, icon: '✨', label: 'Редк. смесь',type: 'chum', val: 'spice' },
+    { day: 6, icon: '🪙', label: '+90 ЖЛ',     type: 'jl',   val: 90 },
+    { day: 7, icon: '🏅', label: 'Медальон!',  type: 'shop', val: 'scarf_gold' }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 'a_catch10', title: 'Первые шаги',     desc: 'Поймать 10 рыб',               target: 10, reward: 40,  stat: 'totalCaught' },
+    { id: 'a_catch50', title: 'Опытный рыбак',   desc: 'Поймать 50 рыб',               target: 50, reward: 120, stat: 'totalCaught' },
+    { id: 'a_gold3',   title: 'Золотой улов',    desc: 'Поймать 3 золотых трофея',     target: 3,  reward: 75,  stat: 'goldCaught' },
+    { id: 'a_feed5',   title: 'Заботливый друг', desc: 'Покормить кота 5 раз',         target: 5,  reward: 60,  stat: 'totalFeeds' },
+    { id: 'a_drill5',  title: 'Мастер ледобура', desc: 'Пробурить 5 зимних лунок',     target: 5,  reward: 80,  stat: 'holesDrilled' },
+    { id: 'a_shop5',   title: 'Уютное гнёздышко',desc: 'Купить 5 предметов в Магазине',target: 5,  reward: 90,  stat: 'shopCount' }
+  ];
+
+  const ETERNAL_POOL = [
+    { title: 'Поймать 8 рыб любой породы', type: 'catch_any', target: 8, reward: 85 },
+    { title: 'Поймать 2 золотых трофея',   type: 'catch_gold', target: 2, reward: 110 },
+    { title: 'Поймать 5 рыб на поплавок',  type: 'catch_float', target: 5, reward: 75 },
+    { title: 'Поймать 4 рыбы на спиннинг', type: 'catch_spin', target: 4, reward: 95 },
+    { title: 'Покормить кота 2 раза',      type: 'feed_cat', target: 2, reward: 90 }
+  ];
+
+  class CozyAudio {
+    constructor() {
+      this.ctx = null; this.enabled = true; this.musicVol = 0.7; this.sfxVol = 0.85;
+      this.timer = null; this.theme = 'river'; this.step = 0;
+    }
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      } catch (_) {}
+    }
+    tone(freq, type = 'sine', dur = 0.25, vol = 0.06, slide = null, isMusic = false) {
+      if (!this.enabled) return;
+      const scale = isMusic ? this.musicVol : this.sfxVol;
+      if (scale <= 0.01) return;
+      this.unlock();
+      if (!this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(vol * scale, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.04);
+      } catch (_) {}
+    }
+    splash()  { this.tone(240, 'triangle', 0.22, 0.09, 100); setTimeout(() => this.tone(420, 'sine', 0.14, 0.05, 560), 65); }
+    bite()    { this.tone(587.3, 'sine', 0.12, 0.11); setTimeout(() => this.tone(880, 'sine', 0.18, 0.13), 110); }
+    reel()    { this.tone(600, 'triangle', 0.035, 0.03, 440); }
+    drill()   { this.tone(120, 'sawtooth', 0.14, 0.07, 70); }
+    catchOk() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => this.tone(n, 'sine', 0.24, 0.09), i * 80)); }
+    purr()    { this.tone(128, 'triangle', 0.34, 0.07, 152); setTimeout(() => this.tone(142, 'triangle', 0.36, 0.07, 118), 310); }
+    coin()    { this.tone(987.8, 'sine', 0.09, 0.08); setTimeout(() => this.tone(1318.5, 'sine', 0.20, 0.09), 75); }
+    startMusic(theme) {
+      this.theme = theme;
+      if (this.timer) clearInterval(this.timer);
+      const melodies = {
+        river: [261.63, 293.66, 329.63, 392.00, 440.00],
+        lake: [220.00, 261.63, 293.66, 329.63, 392.00],
+        winter: [293.66, 349.23, 392.00, 440.00, 523.25],
+        sea: [246.94, 293.66, 369.99, 440.00, 493.88],
+        home: [261.63, 329.63, 392.00, 493.88, 523.25]
+      };
+      this.timer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const notes = melodies[this.theme] || melodies.river;
+        const base = notes[this.step % notes.length];
+        this.step++;
+        this.tone(base, 'sine', 1.4, 0.022, null, true);
+      }, 1900);
+    }
+  }
+  const audio = new CozyAudio();
+
+  function createDefaultState() {
+    return {
+      introSeen: true, catName: 'Рыжик', jl: 80, day: 1, daySec: 0,
+      tab: 'river', loc: 'river', unlockedLocs: ['river', 'winter'],
+      floatRodLv: 1, spinRodLv: 0, activeGear: 'float',
+      ownedBaits: ['worm', 'winter_bait'], floatBait: 'worm', spinBait: 'spoon',
+      ownedChums: ['bread'], chum: 'bread', ownedShop: [],
+      ownedSkins: [], equippedSkins: { hat: null, top: null, gloves: null, acc: null },
+      basket: [], album: {}, paidBadges: {}, weather: 'clear',
+      dailyQuests: [], eternalQuests: [], achClaimed: {},
+      stats: { totalCaught: 0, goldCaught: 0, holesDrilled: 0 },
+      dailyStreak: 0, lastDailyDate: '', lastDoubleFeedTs: 0,
+      iceHole: { active: false, x: 0.52, y: 0.54, catchesLeft: 0, afkRig: false, flagUp: false },
+      cat: {
+        feeds: 0, qual: 0, fedToday: false, pettedToday: false, playedToday: false, moodJump: 0,
+        x: 0.36, y: 0.74, tx: 0.36, ty: 0.74, moveTimer: 1.5, facing: 1, walkPhase: 0, blinkTimer: 2.2
+      },
+      cfg: { sound: true, musicVol: 70, sfxVol: 85, hints: true, vibro: true, notifications: true }
+    };
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      return {
+        ...def, ...parsed,
+        equippedSkins: { ...def.equippedSkins, ...(parsed.equippedSkins || {}) },
+        cat: { ...def.cat, ...(parsed.cat || {}) },
+        cfg: { ...def.cfg, ...(parsed.cfg || {}) },
+        stats: { ...def.stats, ...(parsed.stats || {}) },
+        iceHole: { ...def.iceHole, ...(parsed.iceHole || {}) },
+        basket: Array.isArray(parsed.basket) ? parsed.basket : [],
+        ownedSkins: Array.isArray(parsed.ownedSkins) ? parsed.ownedSkins : [],
+        dailyQuests: Array.isArray(parsed.dailyQuests) ? parsed.dailyQuests : [],
+        eternalQuests: Array.isArray(parsed.eternalQuests) ? parsed.eternalQuests : []
+      };
+    } catch (_) {
+      return createDefaultState();
+    }
+  }
+
+  let game = loadGame();
+  let shopSub = 'rods';
+  let lastFeedJl = 0;
+
+  function persistGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch (_) {}
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
+  function formatDateRU(d = new Date()) {
+    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  }
+
+  function getPhaseInfo(sec) {
+    const p = (sec % DAY_DURATION_SEC) / DAY_DURATION_SEC;
+    if (p < 0.25) return { id: 'morning', name: 'Утро',  tint: 'rgba(255, 224, 178, 0.10)' };
+    if (p < 0.60) return { id: 'day',     name: 'День',  tint: 'rgba(255, 255, 255, 0.00)' };
+    if (p < 0.80) return { id: 'evening', name: 'Вечер', tint: 'rgba(224, 130, 82, 0.22)' };
+    return               { id: 'night',   name: 'Ночь',  tint: 'rgba(20, 32, 66, 0.42)' };
+  }
+
+  function formatSec(sec) {
+    const m = (8 * 60 + 30) + Math.floor(((sec % DAY_DURATION_SEC) / DAY_DURATION_SEC) * 900);
+    return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  }
+
+  function getBasketCapacity() {
+    let cap = 10;
+    if (game.ownedShop.includes('extra_creel')) cap += 4;
+    if (game.ownedShop.includes('mega_creel')) cap += 6;
+    return cap;
+  }
+
+  function isPaused() {
+    return ['modal-intro', 'modal-catch', 'modal-daily', 'modal-ach', 'modal-basket', 'modal-feed-summary']
+      .some(id => !document.getElementById(id).classList.contains('hidden'));
+  }
+
+  function showToast(msg) {
+    const frame = document.getElementById('phone-frame');
+    if (!frame) return;
+    const el = document.createElement('div');
+    el.className = 'toast-anim';
+    el.textContent = msg;
+    frame.appendChild(el);
+    setTimeout(() => el.remove(), 1750);
+  }
+
+  function triggerShake() {
+    const frame = document.getElementById('phone-frame');
+    if (!frame) return;
+    frame.classList.remove('shake-now');
+    void frame.offsetWidth;
+    frame.classList.add('shake-now');
+  }
+
+  function ensureQuests() {
+    if (!game.dailyQuests || game.dailyQuests.length !== 3) {
+      game.dailyQuests = [
+        { id: 'qd1', title: 'Поймать 4 рыбы', type: 'catch_any', target: 4, progress: 0, reward: 25, claimed: false },
+        { id: 'qd2', title: 'Поймать 2 рыбы на поплавок', type: 'catch_float', target: 2, progress: 0, reward: 20, claimed: false },
+        { id: 'qd3', title: 'Погладить или поиграть с котом', type: 'care_cat', target: 1, progress: 0, reward: 20, claimed: false }
+      ];
+    }
+    if (!game.eternalQuests || game.eternalQuests.length !== 2) {
+      const shuffled = [...ETERNAL_POOL].sort(() => Math.random() - 0.5);
+      game.eternalQuests = shuffled.slice(0, 2).map((q, i) => ({
+        id: `qe_${Date.now()}_${i}`, title: q.title, type: q.type, target: q.target, progress: 0, reward: q.reward, claimed: false
+      }));
+    }
+  }
+
+  function advanceQuest(type, amt = 1) {
+    ensureQuests();
+    [...game.dailyQuests, ...game.eternalQuests].forEach(q => {
+      if (q.type === type && q.progress < q.target) q.progress = Math.min(q.target, q.progress + amt);
+    });
+  }
+
+  const sim = {
+    state: 'idle', time: 0, bobX: 0.5, bobY: 0.54, waitLeft: 0, biteLeft: 0,
+    reelProg: 24, cursorPos: 50, greenLeft: 32, greenWidth: 36, holding: false,
+    targetFish: null, spinDist: 0, spinMaxDist: 45, spinAngularVel: 0, spinLastPointerAngle: null,
+    ripples: [], splashes: [], leapingFish: null, hearts: [],
+    fireflies: Array.from({ length: 14 }, () => ({ x: Math.random(), y: 0.35 + Math.random() * 0.45, p: Math.random() * Math.PI * 2 })),
+    rainDrops: Array.from({ length: 38 }, () => ({ x: Math.random(), y: Math.random(), len: 10 + Math.random() * 10, spd: 0.8 + Math.random() * 0.4 })),
+    snowflakes: Array.from({ length: 32 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2, s: 0.08 + Math.random() * 0.1 }))
+  };
+
+  function spawnSplash(nx, ny, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.PI + Math.random() * Math.PI;
+      const spd = 28 + Math.random() * 48;
+      sim.splashes.push({ x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20, life: 0.55 + Math.random() * 0.25 });
+    }
+  }
+
+  function spawnHearts(count = 6) {
+    for (let i = 0; i < count; i++) {
+      sim.hearts.push({ x: game.cat.x || 0.36, y: (game.cat.y || 0.74) - 0.12, vy: 0.08 + Math.random() * 0.06, life: 1.2 + Math.random() * 0.4 });
+    }
+  }
+
+  function rollFish() {
+    const chum = CHUMS.find(c => c.id === game.chum) || CHUMS[0];
+    const wObj = WEATHERS.find(w => w.id === game.weather) || WEATHERS[0];
+    const phase = getPhaseInfo(game.daySec);
+    const baitId = game.activeGear === 'float' ? game.floatBait : game.spinBait;
+    let pool = FISH_LIST.filter(f => {
+      if (f.loc !== game.loc) return false;
+      if (f.special === 'night' && phase.id !== 'night') return false;
+      if (f.special === 'fog' && game.weather !== 'fog') return false;
+      if (f.special === 'rain' && game.weather !== 'rain') return false;
+      return f.gear === game.activeGear || f.gear === 'both';
+    });
+    const matched = pool.filter(f => f.baits.includes(baitId));
+    if (matched.length > 0) pool = matched;
+    if (pool.length === 0) pool = FISH_LIST.filter(f => f.loc === game.loc && !f.special);
+
+    const weights = pool.map(f => {
+      const boost = (game.activeGear === 'float' ? chum.rareBoost : 0.15) + wObj.rareBoost;
+      if (f.rarity === 'uncommon') return 50 + boost * 80;
+      if (f.rarity === 'rare') return 24 + boost * 75;
+      if (f.rarity === 'epic') return 12 + boost * 45;
+      if (f.rarity === 'legendary') return 6 + boost * 28;
+      return 100;
+    });
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    let fish = pool[0];
+    for (let i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) { fish = pool[i]; break; } }
+
+    const fRod = FLOAT_RODS[game.floatRodLv - 1] || FLOAT_RODS[0];
+    const lampBonus = game.ownedShop.includes('angler_lamp') ? 0.10 : 0;
+    const goldChance = Math.min(0.60, (game.activeGear === 'float' ? fRod.heavy : 0.24) + lampBonus + wObj.weightBonus);
+    const roll = Math.random();
+    let tier = 'silver', wMult = 1.0, frac = 0.5;
+    if (roll < 0.34) { tier = 'bronze'; wMult = 0.8; frac = 0.1 + Math.random() * 0.25; }
+    else if (roll > 1 - goldChance) { tier = 'gold'; wMult = 1.35; frac = 0.76 + Math.random() * 0.24; }
+    else { frac = 0.38 + Math.random() * 0.32; }
+
+    const weight = +(fish.minKg + (fish.maxKg - fish.minKg) * frac).toFixed(2);
+    return {
+      uid: Date.now() + Math.random(), fishId: fish.id, name: fish.name, emoji: fish.emoji,
+      rarity: fish.rarity, tier, weight, value: Math.round(fish.value * wMult),
+      qual: Math.round(fish.value * wMult * RARITY[fish.rarity].mult)
+    };
+  }
+
+  function startCast(normX = 0.5, normY = 0.54) {
+    if (sim.state !== 'idle') return;
+    if (game.basket.length >= getBasketCapacity()) { showToast('Садок полон! Покорми кота в Доме 🏠'); return; }
+    if (game.loc === 'winter' && game.activeGear === 'spin') {
+      game.activeGear = 'float';
+      persistGame();
+      syncQuickControls();
+      showToast('На льду нельзя ловить на спиннинг! Переключили на поплавок');
+      return;
+    }
+    if (game.loc === 'winter' && !game.iceHole.active) { showToast('Сначала пробури лунку ледобуром!'); return; }
+    audio.splash();
+    if (game.activeGear === 'float') {
+      sim.state = 'waiting';
+      sim.bobX = game.loc === 'winter' ? game.iceHole.x : Math.max(0.22, Math.min(0.78, normX));
+      sim.bobY = game.loc === 'winter' ? game.iceHole.y : Math.max(0.42, Math.min(0.66, normY));
+      sim.ripples.push({ x: sim.bobX, y: sim.bobY, r: 4, a: 0.9 });
+      spawnSplash(sim.bobX, sim.bobY, 7);
+      const chum = CHUMS.find(c => c.id === game.chum) || CHUMS[0];
+      const wObj = WEATHERS.find(w => w.id === game.weather) || WEATHERS[0];
+      const chairMult = game.ownedShop.includes('folding_chair') ? 0.90 : 1.0;
+      sim.waitLeft = (6.0 + Math.random() * 5.0) * chum.waitMult * chairMult * wObj.waitMult;
+      document.getElementById('river-hint-pill').textContent = game.iceHole.afkRig
+        ? 'АФК-поставушка стоит в лунке — ждём флажок!'
+        : `Ждём поклёвку... (${chum.name})`;
+    } else {
+      if (game.spinRodLv <= 0) { showToast('Купи спиннинг в МАГАЗИНЕ → Снасти!'); return; }
+      const sRod = SPIN_RODS[game.spinRodLv];
+      sim.state = 'spin_out';
+      sim.spinMaxDist = Math.round((30 + Math.random() * 14) * sRod.dist);
+      sim.spinDist = sim.spinMaxDist;
+      sim.bobX = game.loc === 'winter' ? game.iceHole.x : 0.46 + (Math.random() - 0.5) * 0.24;
+      sim.bobY = game.loc === 'winter' ? game.iceHole.y : 0.43;
+      sim.ripples.push({ x: sim.bobX, y: sim.bobY, r: 6, a: 1 });
+      spawnSplash(sim.bobX, sim.bobY, 8);
+      document.getElementById('spin-dist-val').textContent = sim.spinDist;
+      document.getElementById('spin-status-val').textContent = 'Крути пальцем по кругу';
+      document.getElementById('spin-reel-zone').classList.remove('hidden');
+      document.getElementById('river-hint-pill').textContent = 'Веди пальцем по кругу на катушке!';
+    }
+  }
+
+  function enterReeling() {
+    if (game.iceHole.afkRig && game.loc === 'winter') {
+      game.iceHole.flagUp = false;
+      const caught = rollFish();
+      finishFishing(caught, 'АФК-поставушка поймала рыбу! Можно поставить снова');
+      return;
+    }
+    sim.state = 'reeling';
+    sim.targetFish = rollFish();
+    sim.reelProg = 26;
+    sim.cursorPos = 50;
+    const rod = FLOAT_RODS[game.floatRodLv - 1] || FLOAT_RODS[0];
+    sim.greenWidth = Math.round(rod.zone * 100);
+    sim.greenLeft = 50 - sim.greenWidth / 2;
+    const gz = document.getElementById('bite-green-zone');
+    gz.style.width = `${sim.greenWidth}%`;
+    gz.style.left = `${sim.greenLeft}%`;
+    document.getElementById('bite-tension-wrap').classList.remove('hidden');
+    document.getElementById('bite-callout').classList.remove('hidden');
+    document.getElementById('bite-callout-title').textContent = `ТЯНЕМ! ${Math.round(sim.reelProg)}%`;
+    document.getElementById('river-hint-pill').textContent = 'Удерживай палец в зелёной зоне!';
+  }
+
+  function finishFishing(caught, hintMsg) {
+    sim.state = 'idle'; sim.holding = false;
+    document.getElementById('bite-callout').classList.add('hidden');
+    document.getElementById('spin-reel-zone').classList.add('hidden');
+    document.getElementById('river-hint-pill').textContent = hintMsg;
+    if (!caught) { syncHUD(); syncWinterUI(); return; }
+
+    audio.catchOk();
+    sim.leapingFish = { x: sim.bobX, y: sim.bobY, emoji: caught.emoji, t: 0 };
+    spawnSplash(sim.bobX, sim.bobY, 12);
+    game.basket.push(caught);
+    game.stats.totalCaught = (game.stats.totalCaught || 0) + 1;
+    if (caught.tier === 'gold') { game.stats.goldCaught = (game.stats.goldCaught || 0) + 1; advanceQuest('catch_gold', 1); }
+
+    if (game.loc === 'winter' && game.iceHole.active) {
+      game.iceHole.catchesLeft -= 1;
+      if (game.iceHole.catchesLeft <= 0) {
+        game.iceHole.active = false;
+        game.iceHole.afkRig = false;
+        game.iceHole.flagUp = false;
+        showToast('Лунка замёрзла! Пробури новую.');
+      }
+      syncWinterUI();
+    }
+
+    if (!game.album[caught.fishId]) game.album[caught.fishId] = { bronze: false, silver: false, gold: false, maxKg: 0, count: 0, bestDate: '' };
+    const rec = game.album[caught.fishId];
+    rec.count = (rec.count || 0) + 1;
+    if (caught.weight > rec.maxKg) { rec.maxKg = caught.weight; rec.bestDate = formatDateRU(); }
+
+    let isNew = false, bonusJl = 0;
+    if (!rec[caught.tier]) { rec[caught.tier] = true; isNew = true; bonusJl = caught.tier === 'bronze' ? 10 : caught.tier === 'silver' ? 25 : 50; }
+    if (caught.tier === 'gold') { game.cat.moodJump = 2.0; audio.purr(); }
+
+    advanceQuest('catch_any', 1);
+    advanceQuest(game.activeGear === 'float' ? 'catch_float' : 'catch_spin', 1);
+    persistGame(); syncHUD();
+
+    const tierNames = { bronze: '🥉 Маленький (0.8×)', silver: '🥈 Средний (1.0×)', gold: '🥇 Золотой трофей (1.35×)' };
+    document.getElementById('catch-tier-pill').textContent = tierNames[caught.tier];
+    document.getElementById('catch-emoji').textContent = caught.emoji;
+    document.getElementById('catch-title').textContent = caught.name;
+    document.getElementById('catch-meta').textContent = `${caught.weight} кг • ${RARITY[caught.rarity].label} • ${caught.value} ЖЛ`;
+    const noteEl = document.getElementById('catch-badge-note');
+    if (isNew) { noteEl.classList.remove('hidden'); document.getElementById('catch-badge-jl').textContent = bonusJl; }
+    else noteEl.classList.add('hidden');
+    document.getElementById('modal-catch').classList.remove('hidden');
+  }
+
+  function update(dt) {
+    try {
+      sim.time += dt;
+      for (let i = sim.ripples.length - 1; i >= 0; i--) {
+        sim.ripples[i].r += dt * 16; sim.ripples[i].a -= dt * 0.55;
+        if (sim.ripples[i].a <= 0) sim.ripples.splice(i, 1);
+      }
+      for (let i = sim.splashes.length - 1; i >= 0; i--) {
+        const p = sim.splashes[i];
+        p.x += p.vx * dt * 0.0022; p.y += p.vy * dt * 0.0018; p.vy += 120 * dt; p.life -= dt;
+        if (p.life <= 0) sim.splashes.splice(i, 1);
+      }
+      if (sim.leapingFish) { sim.leapingFish.t += dt; if (sim.leapingFish.t > 0.85) sim.leapingFish = null; }
+      if (game.loc === 'winter') {
+        for (const s of sim.snowflakes) { s.y += s.s * dt; if (s.y > 1) { s.y = 0; s.x = Math.random(); } }
+      }
+
+      if (sim.state === 'waiting') {
+        sim.waitLeft -= dt;
+        if (Math.random() < dt * 0.7) sim.ripples.push({ x: sim.bobX, y: sim.bobY, r: 3, a: 0.45 });
+        if (sim.waitLeft <= 0) {
+          if (game.loc === 'winter' && game.iceHole.afkRig) {
+            game.iceHole.flagUp = true;
+            sim.state = 'bite';
+            sim.biteLeft = 18.0;
+            audio.bite();
+            spawnSplash(sim.bobX, sim.bobY, 6);
+            document.getElementById('bite-callout-title').innerHTML = '<span>🚩</span><span>ФЛАЖОК! ТАП</span>';
+            document.getElementById('bite-tension-wrap').classList.add('hidden');
+            document.getElementById('bite-callout').classList.remove('hidden');
+            document.getElementById('river-hint-pill').textContent = 'Флажок сработал! Тапни, чтобы забрать рыбу';
+          } else {
+            sim.state = 'bite'; sim.biteLeft = 3.5; audio.bite(); spawnSplash(sim.bobX, sim.bobY, 5);
+            if (game.cfg.vibro && navigator.vibrate) try { navigator.vibrate([70, 35, 70]); } catch (_) {}
+            document.getElementById('bite-callout-title').innerHTML = '<span>👆</span><span>КЛЁВ! ТАП</span>';
+            document.getElementById('bite-tension-wrap').classList.add('hidden');
+            document.getElementById('bite-callout').classList.remove('hidden');
+            document.getElementById('river-hint-pill').textContent = 'КЛЮЁТ! Нажми на выноску!';
+          }
+        }
+      } else if (sim.state === 'bite') {
+        sim.biteLeft -= dt;
+        if (sim.biteLeft <= 0) {
+          game.iceHole.flagUp = false;
+          finishFishing(null, 'Рыба сорвалась! Забрось снова');
+        }
+      } else if (sim.state === 'reeling') {
+        sim.cursorPos += (sim.holding ? 112 : -90) * dt;
+        sim.cursorPos = Math.max(2, Math.min(98, sim.cursorPos));
+        const maxLeft = 100 - sim.greenWidth;
+        sim.greenLeft += Math.sin(sim.time * 1.15) * 7 * dt;
+        sim.greenLeft = Math.max(2, Math.min(Math.max(2, maxLeft - 2), sim.greenLeft));
+        const inside = sim.cursorPos >= sim.greenLeft && sim.cursorPos <= sim.greenLeft + sim.greenWidth;
+        sim.reelProg += (inside ? 16 : -3.2) * dt;
+        document.getElementById('bite-cursor-pin').style.left = `${sim.cursorPos}%`;
+        document.getElementById('bite-green-zone').style.left = `${sim.greenLeft}%`;
+        document.getElementById('bite-callout-title').textContent = `ТЯНЕМ! ${Math.max(0, Math.min(100, Math.round(sim.reelProg)))}%`;
+        if (sim.reelProg >= 100) finishFishing(sim.targetFish, 'Отличный улов! Забрось ещё');
+        else if (sim.reelProg <= 0) finishFishing(null, 'Леска ослабла — рыба сорвалась');
+      } else if (sim.state === 'spin_out') {
+        sim.spinAngularVel = Math.max(0, sim.spinAngularVel - 6 * dt);
+        if (sim.spinAngularVel > 0.25) {
+          const sRod = SPIN_RODS[game.spinRodLv] || SPIN_RODS[1];
+          sim.spinDist -= (4.5 + sim.spinAngularVel * 0.9) * sRod.reel * dt;
+          sim.bobY = 0.43 + (1 - Math.max(0, sim.spinDist) / sim.spinMaxDist) * 0.26;
+          document.getElementById('spin-dist-val').textContent = Math.max(0, Math.ceil(sim.spinDist));
+          if (Math.random() < dt * 5) audio.reel();
+          if (sim.spinDist < sim.spinMaxDist * 0.85 && sim.spinDist > 4 && Math.random() < 0.42 * dt) {
+            sim.state = 'spin_fight'; sim.targetFish = rollFish(); sim.reelProg = 26;
+            audio.bite(); triggerShake();
+          }
+          if (sim.spinDist <= 0) finishFishing(null, 'Приманка у берега. Забрось снова!');
+        }
+      } else if (sim.state === 'spin_fight') {
+        sim.spinAngularVel = Math.max(0, sim.spinAngularVel - 6 * dt);
+        const sRod = SPIN_RODS[game.spinRodLv] || SPIN_RODS[1];
+        if (sim.spinAngularVel > 0.2) {
+          sim.reelProg += (10.0 + Math.min(6, sim.spinAngularVel * 0.9) + sRod.reel * 1.2) * dt;
+          sim.spinDist = Math.max(1, sim.spinDist - 3.2 * dt);
+          document.getElementById('spin-dist-val').textContent = Math.ceil(sim.spinDist);
+          if (Math.random() < dt * 6) audio.reel();
+        } else {
+          sim.reelProg = Math.max(5, sim.reelProg - 1.8 * dt);
+        }
+        document.getElementById('spin-status-val').textContent = `Тащим: ${Math.max(0, Math.min(100, Math.round(sim.reelProg)))}%`;
+        if (sim.reelProg >= 100) finishFishing(sim.targetFish, 'Отличный хищник! Забрось снова');
+      }
+    } catch (_) {}
+  }
+
+  function updateCatMovement(dt) {
+    const c = game.cat;
+    c.blinkTimer -= dt;
+    if (c.blinkTimer <= -0.14) c.blinkTimer = 2.0 + Math.random() * 2.4;
+
+    const waypoints = [
+      { x: 0.34, y: 0.74 },
+      { x: 0.54, y: 0.78 },
+      { x: 0.24, y: 0.79 },
+      { x: 0.68, y: 0.73 }
+    ];
+    if (game.ownedShop.includes('cat_bed')) waypoints.push({ x: 0.74, y: 0.75 });
+    if (game.ownedShop.includes('yarn_ball')) waypoints.push({ x: 0.20, y: 0.81 });
+
+    const dx = c.tx - c.x;
+    const dy = c.ty - c.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 0.012) {
+      const speed = 0.085;
+      const step = Math.min(dist, speed * dt);
+      c.x += (dx / dist) * step;
+      c.y += (dy / dist) * step;
+      if (Math.abs(dx) > 0.003) c.facing = dx >= 0 ? 1 : -1;
+      c.walkPhase += dt * 11;
+    } else {
+      c.walkPhase = 0;
+      c.moveTimer -= dt;
+      if (c.moveTimer <= 0) {
+        const nextPt = waypoints[Math.floor(Math.random() * waypoints.length)];
+        c.tx = nextPt.x;
+        c.ty = nextPt.y;
+        c.moveTimer = 2.2 + Math.random() * 2.8;
+      }
+    }
+  }
+
+  function drawDetailedCat(ctx, x, y, scale, opts = {}) {
+    const {
+      t = 0, walkPhase = 0, facing = 1, blinking = false, happy = false,
+      jump = 0, equippedSkins = {}, hasGoldMedallion = false
+    } = opts;
+
+    const stride = walkPhase > 0 ? Math.sin(walkPhase) : 0;
+    const bob = walkPhase > 0 ? Math.abs(Math.cos(walkPhase)) * 3.5 : Math.sin(t * 2.1) * 1.4;
+    const hatSkin = CAT_SKINS.find(s => s.id === equippedSkins.hat);
+    const topSkin = CAT_SKINS.find(s => s.id === equippedSkins.top);
+    const glovesSkin = CAT_SKINS.find(s => s.id === equippedSkins.gloves);
+    const accSkin = CAT_SKINS.find(s => s.id === equippedSkins.acc);
+
+    ctx.save();
+    ctx.translate(x, y - jump - bob);
+    ctx.scale(scale * facing, scale);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(42, 26, 16, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 24, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tail with stripes
+    const tailWag = Math.sin(t * 2.8 + walkPhase * 0.4) * 9;
+    ctx.strokeStyle = '#e07a3f';
+    ctx.lineWidth = 8.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(16, -2);
+    ctx.quadraticCurveTo(36, -12, 32 + tailWag, -28);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#b95823';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(24, -7); ctx.lineTo(28, -11);
+    ctx.moveTo(30, -16); ctx.lineTo(34, -20);
+    ctx.stroke();
+
+    // Back legs
+    ctx.fillStyle = glovesSkin ? glovesSkin.color : '#d97236';
+    ctx.beginPath();
+    ctx.ellipse(-10 + stride * 4, 6 - Math.max(0, stride) * 2, 6.5, 7.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(10 - stride * 4, 6 - Math.max(0, -stride) * 2, 6.5, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Torso / hoodie
+    ctx.fillStyle = topSkin ? topSkin.color : '#eb8849';
+    ctx.beginPath();
+    ctx.ellipse(0, -11, 22, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tabby stripes on torso
+    if (!topSkin) {
+      ctx.strokeStyle = '#be5c26';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -22); ctx.lineTo(-4, -14);
+      ctx.moveTo(4, -23);  ctx.lineTo(6, -15);
+      ctx.stroke();
+    }
+
+    // Cream chest patch
+    ctx.fillStyle = '#fff5e4';
+    ctx.beginPath();
+    ctx.ellipse(-7, -12, 8.5, 11, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Front paws
+    ctx.fillStyle = glovesSkin ? glovesSkin.color : '#f29559';
+    ctx.beginPath();
+    ctx.ellipse(-12 - stride * 5, 4, 6, 7.5, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(6 + stride * 5, 5, 6, 7.5, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    const hy = -38;
+    ctx.fillStyle = '#f29559';
+    ctx.beginPath();
+    ctx.arc(0, hy, 19.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Forehead tabby marks
+    ctx.strokeStyle = '#c46028';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-3, hy - 16); ctx.lineTo(-3, hy - 9);
+    ctx.moveTo(0, hy - 17);  ctx.lineTo(0, hy - 9);
+    ctx.moveTo(3, hy - 16);  ctx.lineTo(3, hy - 9);
+    ctx.stroke();
+
+    // Ears + inner pink
+    ctx.fillStyle = '#e07a3f';
+    ctx.beginPath();
+    ctx.moveTo(-16, hy - 10); ctx.lineTo(-13, hy - 28); ctx.lineTo(-3, hy - 16);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(16, hy - 10);  ctx.lineTo(13, hy - 28);  ctx.lineTo(3, hy - 16);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = '#f7b2b7';
+    ctx.beginPath();
+    ctx.moveTo(-13, hy - 12); ctx.lineTo(-11.5, hy - 23); ctx.lineTo(-5.5, hy - 16);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(13, hy - 12);  ctx.lineTo(11.5, hy - 23);  ctx.lineTo(5.5, hy - 16);
+    ctx.closePath(); ctx.fill();
+
+    // Eyes & cheeks
+    ctx.fillStyle = 'rgba(242, 132, 130, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-11, hy + 2.5, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(11, hy + 2.5, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (happy || blinking) {
+      ctx.strokeStyle = '#3e2d21';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-6.5, hy - 1, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6.5, hy - 1, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#2b1d14';
+      ctx.beginPath();
+      ctx.ellipse(-6.5, hy - 1.5, 3.6, 4.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(6.5, hy - 1.5, 3.6, 4.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-7.6, hy - 3.2, 1.5, 0, Math.PI * 2);
+      ctx.arc(5.4, hy - 3.2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Nose & mouth
+    ctx.fillStyle = '#e76f51';
+    ctx.beginPath();
+    ctx.moveTo(-2.5, hy + 2.5); ctx.lineTo(2.5, hy + 2.5); ctx.lineTo(0, hy + 5.2);
+    ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = '#3e2d21';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, hy + 5.2); ctx.lineTo(0, hy + 7.2);
+    ctx.quadraticCurveTo(-3.5, hy + 9.5, -6, hy + 7);
+    ctx.moveTo(0, hy + 7.2);
+    ctx.quadraticCurveTo(3.5, hy + 9.5, 6, hy + 7);
+    ctx.stroke();
+
+    // Whiskers
+    ctx.strokeStyle = '#5c3d28';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-10, hy + 2); ctx.lineTo(-22, hy + 0.5);
+    ctx.moveTo(-10, hy + 5); ctx.lineTo(-22, hy + 6.5);
+    ctx.moveTo(10, hy + 2);  ctx.lineTo(22, hy + 0.5);
+    ctx.moveTo(10, hy + 5);  ctx.lineTo(22, hy + 6.5);
+    ctx.stroke();
+
+    // Accessories
+    if (accSkin && accSkin.slot === 'acc') {
+      if (accSkin.id === 'acc_glasses') {
+        ctx.strokeStyle = '#2b2d42'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(-6.5, hy - 1.5, 5.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(6.5, hy - 1.5, 5.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-1.3, hy - 1.5); ctx.lineTo(1.3, hy - 1.5); ctx.stroke();
+      } else if (accSkin.id === 'acc_bow') {
+        ctx.fillStyle = accSkin.color;
+        ctx.beginPath();
+        ctx.moveTo(0, hy + 18); ctx.lineTo(-8, hy + 14); ctx.lineTo(-8, hy + 22); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, hy + 18); ctx.lineTo(8, hy + 14); ctx.lineTo(8, hy + 22); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, hy + 18, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    if (hasGoldMedallion) {
+      ctx.fillStyle = '#f6bd60';
+      ctx.beginPath();
+      ctx.arc(0, hy + 22, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Hats
+    if (hatSkin) {
+      if (hatSkin.id === 'hat_beanie') {
+        ctx.fillStyle = hatSkin.color;
+        ctx.beginPath(); ctx.arc(0, hy - 12, 18.5, Math.PI, 0); ctx.fill();
+        ctx.fillRect(-18.5, hy - 15, 37, 5);
+        ctx.beginPath(); ctx.arc(0, hy - 31, 5, 0, Math.PI * 2); ctx.fill();
+      } else if (hatSkin.id === 'hat_straw') {
+        ctx.fillStyle = hatSkin.color;
+        ctx.beginPath(); ctx.ellipse(0, hy - 13, 27, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, hy - 15, 13, Math.PI, 0); ctx.fill();
+      } else if (hatSkin.id === 'hat_ushanka') {
+        ctx.fillStyle = hatSkin.color;
+        ctx.beginPath(); ctx.arc(0, hy - 12, 19, Math.PI, 0); ctx.fill();
+        ctx.fillRect(-19, hy - 14, 38, 6);
+        ctx.fillRect(-20, hy - 11, 7, 13);
+        ctx.fillRect(13, hy - 11, 7, 13);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function resizeCanvas(id, fallbackW = 360, fallbackH = 520) {
+    try {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const parent = canvas.parentElement;
+      const rect = parent ? parent.getBoundingClientRect() : null;
+      const w = Math.max(fallbackW, Math.floor((rect && rect.width) || (parent && parent.clientWidth) || fallbackW));
+      const h = Math.max(fallbackH, Math.floor((rect && rect.height) || (parent && parent.clientHeight) || fallbackH));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      return canvas;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderRiverScene() {
+    try {
+      const canvas = resizeCanvas('river-canvas', 360, 520);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width, h = canvas.height;
+      const loc = LOCATIONS.find(l => l.id === game.loc) || LOCATIONS[0];
+      const phase = getPhaseInfo(game.daySec);
+      const hor = h * 0.40;
+
+      const skyG = ctx.createLinearGradient(0, 0, 0, hor);
+      skyG.addColorStop(0, loc.skyTop); skyG.addColorStop(1, loc.skyBot);
+      ctx.fillStyle = skyG; ctx.fillRect(0, 0, w, hor);
+
+      const drawCloud = (cx, cy, s, a = 0.72) => {
+        ctx.fillStyle = `rgba(255, 253, 248, ${a})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 38 * s, 12 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - 18 * s, cy - 8 * s, 22 * s, 12 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 16 * s, cy - 6 * s, 25 * s, 13 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const drift = (sim.time * 4) % (w + 160);
+      drawCloud(w * 0.22 + drift * 0.14, hor * 0.34, 1.1, 0.78);
+      drawCloud(w * 0.74 - drift * 0.08, hor * 0.25, 0.9, 0.65);
+
+      ctx.fillStyle = loc.id === 'winter' ? 'rgba(130,160,185,0.45)' : 'rgba(90,120,130,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(0, hor); ctx.lineTo(w * 0.18, hor - 48); ctx.lineTo(w * 0.42, hor - 18);
+      ctx.lineTo(w * 0.68, hor - 56); ctx.lineTo(w * 0.90, hor - 24); ctx.lineTo(w, hor);
+      ctx.closePath(); ctx.fill();
+
+      const drawForest = (mirror = false) => {
+        ctx.save();
+        if (mirror) { ctx.translate(0, hor * 2); ctx.scale(1, -1); ctx.globalAlpha = 0.34; }
+        ctx.fillStyle = loc.treeCol;
+        ctx.beginPath(); ctx.moveTo(0, hor);
+        for (let x = 0; x <= w; x += 22) ctx.lineTo(x, hor - 16 + Math.sin(x * 0.014) * 14 + Math.cos(x * 0.038) * 6);
+        ctx.lineTo(w, hor); ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 14; i++) {
+          const tx = (w / 13) * i, th = 22 + (i % 3) * 12;
+          ctx.fillStyle = i % 2 === 0 ? loc.treeDark : loc.treeCol;
+          ctx.beginPath(); ctx.moveTo(tx, hor - th); ctx.lineTo(tx - 11, hor + 2); ctx.lineTo(tx + 11, hor + 2); ctx.closePath(); ctx.fill();
+        }
+        if (loc.id !== 'sea') {
+          const hx = w * 0.72, hy = hor - 26;
+          ctx.fillStyle = '#d9cbb8'; ctx.fillRect(hx, hy, 42, 26);
+          ctx.fillStyle = '#6b4226';
+          ctx.beginPath(); ctx.moveTo(hx - 6, hy); ctx.lineTo(hx + 21, hy - 18); ctx.lineTo(hx + 48, hy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = phase.id === 'night' || phase.id === 'evening' ? '#ffd166' : '#f6bd60';
+          ctx.fillRect(hx + 8, hy + 8, 8, 8); ctx.fillRect(hx + 24, hy + 8, 8, 8);
+        }
+        ctx.restore();
+      };
+      drawForest(false);
+
+      const waterG = ctx.createLinearGradient(0, hor, 0, h);
+      waterG.addColorStop(0, loc.waterTop); waterG.addColorStop(1, loc.waterBot);
+      ctx.fillStyle = waterG; ctx.fillRect(0, hor, w, h - hor);
+
+      if (loc.id !== 'winter') {
+        drawForest(true);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.6;
+        for (let row = 0; row < 10; row++) {
+          const wy = hor + 18 + row * (h * 0.055);
+          const shift = Math.sin(sim.time * 1.4 + row) * 14;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.1 + shift, wy); ctx.lineTo(w * 0.4 + shift, wy);
+          ctx.moveTo(w * 0.56 - shift, wy + 7); ctx.lineTo(w * 0.88 - shift, wy + 7);
+          ctx.stroke();
+        }
+      } else if (game.iceHole.active) {
+        const lx = game.iceHole.x * w, ly = game.iceHole.y * h;
+        ctx.fillStyle = '#dff2fa'; ctx.beginPath(); ctx.ellipse(lx, ly, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#255070'; ctx.beginPath(); ctx.ellipse(lx, ly, 28, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (game.iceHole.afkRig) {
+          // Winter put-over rig with flag & spring indicator
+          ctx.fillStyle = '#e07a3f';
+          ctx.fillRect(lx - 22, ly - 5, 44, 7);
+          ctx.strokeStyle = '#5c3820';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(lx - 14, ly - 2);
+          ctx.lineTo(lx - 14, ly - 24);
+          ctx.stroke();
+
+          const flagAngle = game.iceHole.flagUp ? -0.45 : 0.35 + Math.sin(sim.time * 3) * 0.06;
+          ctx.save();
+          ctx.translate(lx - 14, ly - 22);
+          ctx.rotate(flagAngle);
+          ctx.fillStyle = game.iceHole.flagUp ? '#e63946' : '#f77f00';
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(18, -4); ctx.lineTo(18, 6); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      for (const rp of sim.ripples) {
+        ctx.strokeStyle = `rgba(255,255,255,${rp.a})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(rp.x * w, rp.y * h, rp.r * 1.9, rp.r * 0.65, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      if (loc.id === 'river' || loc.id === 'lake') {
+        const sway = Math.sin(sim.time * 1.8) * 5;
+        const reed = (rx, ry, rh) => {
+          ctx.strokeStyle = '#486b42'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + sway * 0.5, ry - rh * 0.5, rx + sway, ry - rh); ctx.stroke();
+          ctx.fillStyle = '#5e3820'; ctx.beginPath(); ctx.ellipse(rx + sway, ry - rh + 6, 4.5, 13, 0.08, 0, Math.PI * 2); ctx.fill();
+        };
+        reed(18, h * 0.80, 76); reed(34, h * 0.83, 58);
+        reed(w - 22, h * 0.78, 82); reed(w - 40, h * 0.82, 62);
+      }
+
+      const pW = w * 0.48, pX = (w - pW) / 2, pY = h * 0.76;
+      ctx.fillStyle = '#5a361f'; ctx.fillRect(pX - 8, pY - 6, 12, 34); ctx.fillRect(pX + pW - 4, pY - 6, 12, 34);
+      ctx.fillStyle = '#8d5b39'; ctx.fillRect(pX, pY, pW, h - pY);
+      ctx.strokeStyle = '#5a361f'; ctx.lineWidth = 2;
+      for (let y = pY + 12; y < h; y += 16) { ctx.beginPath(); ctx.moveTo(pX, y); ctx.lineTo(pX + pW, y); ctx.stroke(); }
+
+      if (game.ownedShop.includes('angler_lamp')) {
+        ctx.fillStyle = '#3e2d21'; ctx.fillRect(pX + 10, pY - 38, 4, 42);
+        ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(pX + 12, pY - 36, 7, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = '#8f9ca6'; ctx.fillRect(pX + pW * 0.56, pY + 8, 22, 22);
+      ctx.strokeStyle = '#4f5d66'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(pX + pW * 0.56 + 11, pY + 8, 11, 4, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#a46b42'; ctx.fillRect(pX + pW * 0.52, pY + 34, 34, 22);
+      ctx.strokeStyle = '#5a361f'; ctx.strokeRect(pX + pW * 0.52, pY + 34, 34, 22);
+
+      // Detailed ginger kitten on pier
+      const kx = pX + pW * 0.30, ky = pY + 16;
+      const bounce = game.cat.moodJump > 0 ? Math.abs(Math.sin(sim.time * 12)) * 8 : 0;
+      drawDetailedCat(ctx, kx, ky, 0.72, {
+        t: sim.time,
+        walkPhase: 0,
+        facing: 1,
+        blinking: game.cat.blinkTimer < 0,
+        happy: game.cat.moodJump > 0,
+        jump: bounce,
+        equippedSkins: game.equippedSkins,
+        hasGoldMedallion: game.ownedShop.includes('scarf_gold')
+      });
+
+      const showHandRod = !(game.loc === 'winter' && game.iceHole.afkRig);
+      const flex = (sim.state === 'reeling' || sim.state === 'spin_fight') ? 22 + Math.sin(sim.time * 16) * 4 : 0;
+      const rBaseX = pX + pW * 0.80, rBaseY = pY + 52;
+      const rTipX = w * 0.54 + Math.sin(sim.time * 1.5) * 2, rTipY = pY - 68 + flex;
+
+      if (showHandRod) {
+        ctx.strokeStyle = game.activeGear === 'float' ? '#6d4c3d' : '#3d5a80'; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(rBaseX, rBaseY); ctx.quadraticCurveTo(rBaseX - 8, pY - 22, rTipX, rTipY); ctx.stroke();
+        ctx.strokeStyle = '#d9cbb8'; ctx.lineWidth = 1.4;
+        for (let i = 1; i <= 4; i++) {
+          const t = i / 5;
+          ctx.beginPath(); ctx.arc(rBaseX * (1 - t) + rTipX * t - 3, rBaseY * (1 - t) + rTipY * t, 2.2, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      if (sim.state !== 'idle') {
+        const bx = sim.bobX * w;
+        const by = sim.bobY * h + (sim.state === 'bite' ? Math.sin(sim.time * 26) * 6 : Math.sin(sim.time * 3) * 2);
+        if (showHandRod) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(rTipX, rTipY); ctx.quadraticCurveTo((rTipX + bx) * 0.5, (rTipY + by) * 0.5 + 18, bx, by); ctx.stroke();
+        }
+        if (game.activeGear === 'float' && !game.iceHole.afkRig) {
+          ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(bx, by - 4, 6, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx, by - 4, 6, 0, Math.PI); ctx.fill();
+        } else if (!game.iceHole.afkRig) {
+          ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.ellipse(bx, by, 7, 3.5, 0.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (const p of sim.splashes) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      if (sim.leapingFish) {
+        ctx.font = '32px serif'; ctx.textAlign = 'center';
+        ctx.fillText(sim.leapingFish.emoji, sim.leapingFish.x * w, sim.leapingFish.y * h - Math.sin(sim.leapingFish.t * Math.PI * 1.15) * 85);
+      }
+
+      if (game.loc === 'winter') {
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        for (const s of sim.snowflakes) { ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }
+      } else if (game.weather === 'rain') {
+        ctx.strokeStyle = 'rgba(225,240,255,0.55)'; ctx.lineWidth = 1.3; ctx.beginPath();
+        for (const d of sim.rainDrops) { d.y += d.spd * 0.018; if (d.y > 1) { d.y = 0; d.x = Math.random(); } ctx.moveTo(d.x * w, d.y * h); ctx.lineTo(d.x * w - 3, d.y * h + d.len); }
+        ctx.stroke();
+      } else if (game.weather === 'fog') {
+        const fg = ctx.createLinearGradient(0, hor - 30, 0, hor + 90);
+        fg.addColorStop(0, 'rgba(241,245,249,0)'); fg.addColorStop(0.5, 'rgba(241,245,249,0.42)'); fg.addColorStop(1, 'rgba(241,245,249,0)');
+        ctx.fillStyle = fg; ctx.fillRect(0, hor - 30, w, 120);
+      }
+
+      if (phase.id === 'evening' || phase.id === 'night') {
+        for (const ff of sim.fireflies) {
+          const a = 0.35 + 0.65 * Math.abs(Math.sin(sim.time * 2.5 + ff.p));
+          ctx.fillStyle = `rgba(255, 232, 128, ${a})`;
+          ctx.beginPath(); ctx.arc(ff.x * w + Math.sin(sim.time + ff.p) * 8, ff.y * h, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (phase.tint !== 'rgba(255, 255, 255, 0.00)') { ctx.fillStyle = phase.tint; ctx.fillRect(0, 0, w, h); }
+    } catch (_) {}
+  }
+
+  function getCatStage() {
+    let cur = CAT_STAGES[0];
+    for (const s of CAT_STAGES) { if (game.cat.feeds >= s.reqFeeds && game.cat.qual >= s.reqQual) cur = s; }
+    return { cur, next: CAT_STAGES.find(s => s.stage === cur.stage + 1) || null };
+  }
+
+  function renderHomeScene(dt) {
+    try {
+      updateCatMovement(dt || 0.016);
+      const canvas = resizeCanvas('home-canvas', 360, 380);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.width, h = canvas.height, t = performance.now() * 0.0025, phase = getPhaseInfo(game.daySec);
+
+      ctx.fillStyle = '#e8d4b7'; ctx.fillRect(0, 0, w, h * 0.65);
+      ctx.fillStyle = '#c4966c'; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+      ctx.fillStyle = phase.id === 'night' ? '#1d2d44' : phase.id === 'evening' ? '#f4a261' : '#a8dadc';
+      ctx.fillRect(w * 0.10, h * 0.14, 96, 86);
+      ctx.strokeStyle = '#7c4d30'; ctx.lineWidth = 6; ctx.strokeRect(w * 0.10, h * 0.14, 96, 86);
+      ctx.beginPath(); ctx.moveTo(w * 0.10 + 48, h * 0.14); ctx.lineTo(w * 0.10 + 48, h * 0.14 + 86); ctx.moveTo(w * 0.10, h * 0.14 + 43); ctx.lineTo(w * 0.10 + 96, h * 0.14 + 43); ctx.stroke();
+
+      if (game.ownedShop.includes('window_plant')) { ctx.fillStyle = '#5c8a60'; ctx.beginPath(); ctx.arc(w * 0.10 + 22, h * 0.14 + 72, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#c46b43'; ctx.fillRect(w * 0.10 + 14, h * 0.14 + 74, 16, 12); }
+      if (game.ownedShop.includes('wall_photo')) { ctx.fillStyle = '#fffaf0'; ctx.fillRect(w * 0.56, h * 0.16, 52, 38); ctx.strokeStyle = '#7c4d30'; ctx.lineWidth = 3; ctx.strokeRect(w * 0.56, h * 0.16, 52, 38); }
+      if (game.ownedShop.includes('cat_tree')) { ctx.fillStyle = '#d4a373'; ctx.fillRect(w * 0.08, h * 0.42, 16, h * 0.24); ctx.fillStyle = '#faedcd'; ctx.fillRect(w * 0.04, h * 0.36, 48, 28); }
+      ctx.fillStyle = '#4a4e57'; ctx.fillRect(w * 0.72, h * 0.42, 54, 62); ctx.fillRect(w * 0.78, h * 0.04, 14, h * 0.38);
+      if (game.ownedShop.includes('wood_stove')) { ctx.fillStyle = '#e07a3f'; ctx.beginPath(); ctx.arc(w * 0.72 + 27, h * 0.42 - 6, 10, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = game.ownedShop.includes('rug_warm') ? '#d97757' : '#d8c3a5';
+      ctx.beginPath(); ctx.ellipse(w * 0.38, h * 0.78, 92, 26, 0, 0, Math.PI * 2); ctx.fill();
+      if (game.ownedShop.includes('cat_bed')) { ctx.fillStyle = '#b08968'; ctx.beginPath(); ctx.ellipse(w * 0.76, h * 0.74, 34, 14, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (game.ownedShop.includes('mouse_toy')) { ctx.font = '18px serif'; ctx.fillText('🐭', w * 0.64, h * 0.86); }
+      if (game.ownedShop.includes('yarn_ball')) { ctx.font = '18px serif'; ctx.fillText('🧶', w * 0.16, h * 0.84); }
+      ctx.fillStyle = game.ownedShop.includes('ceramic_bowl') ? '#5fa8d3' : '#8d99ae';
+      ctx.beginPath(); ctx.ellipse(w * 0.56, h * 0.80, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+      if (game.cat.fedToday) { ctx.fillStyle = '#e76f51'; ctx.beginPath(); ctx.ellipse(w * 0.56, h * 0.79, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+
+      const { cur } = getCatStage();
+      const cx = (game.cat.x || 0.36) * w;
+      const cy = (game.cat.y || 0.74) * h;
+      const jump = game.cat.moodJump > 0 ? Math.abs(Math.sin(t * 8)) * 10 : 0;
+
+      drawDetailedCat(ctx, cx, cy, cur.scale * 1.05, {
+        t,
+        walkPhase: game.cat.walkPhase || 0,
+        facing: game.cat.facing || 1,
+        blinking: game.cat.blinkTimer < 0,
+        happy: game.cat.fedToday || game.cat.moodJump > 0,
+        jump,
+        equippedSkins: game.equippedSkins,
+        hasGoldMedallion: game.ownedShop.includes('scarf_gold') || cur.stage >= 5
+      });
+
+      for (let i = sim.hearts.length - 1; i >= 0; i--) {
+        const hr = sim.hearts[i]; hr.y -= hr.vy * (dt || 0.016); hr.life -= (dt || 0.016);
+        ctx.font = '18px serif'; ctx.globalAlpha = Math.max(0, Math.min(1, hr.life));
+        ctx.fillText('❤️', hr.x * w, hr.y * h); ctx.globalAlpha = 1;
+        if (hr.life <= 0) sim.hearts.splice(i, 1);
+      }
+    } catch (_) {}
+  }
+
+  function syncHUD() {
+    const phase = getPhaseInfo(game.daySec);
+    document.getElementById('hud-time-str').textContent = formatSec(game.daySec);
+    document.getElementById('hud-phase-name').textContent = phase.name;
+    document.getElementById('hud-day-bar').style.width = `${Math.min(100, (game.daySec / DAY_DURATION_SEC) * 100)}%`;
+
+    const ang = (game.daySec / DAY_DURATION_SEC) * 360;
+    const hRad = ((ang - 90) * Math.PI) / 180;
+    document.getElementById('clock-hand-hour').setAttribute('x2', (18 + Math.cos(hRad) * 7).toFixed(1));
+    document.getElementById('clock-hand-hour').setAttribute('y2', (18 + Math.sin(hRad) * 7).toFixed(1));
+    const mRad = ((ang * 6 - 90) * Math.PI) / 180;
+    document.getElementById('clock-hand-min').setAttribute('x2', (18 + Math.cos(mRad) * 10).toFixed(1));
+    document.getElementById('clock-hand-min').setAttribute('y2', (18 + Math.sin(mRad) * 10).toFixed(1));
+
+    document.getElementById('hud-jl-count').textContent = game.jl.toLocaleString('ru-RU');
+    document.getElementById('hud-basket-count').textContent = `${game.basket.length}/${getBasketCapacity()}`;
+    const wObj = WEATHERS.find(w => w.id === game.weather) || WEATHERS[0];
+    document.getElementById('weather-icon').textContent = (game.loc === 'winter' && wObj.id === 'rain') ? '🌨️' : wObj.icon;
+    document.getElementById('weather-name').textContent = (game.loc === 'winter' && wObj.id === 'rain') ? 'Снегопад' : wObj.name;
+
+    const doneA = ACHIEVEMENTS.filter(a => game.achClaimed[a.id]).length;
+    document.getElementById('hud-ach-badge').textContent = `${doneA}/${ACHIEVEMENTS.length}`;
+    document.getElementById('daily-dot').classList.toggle('hidden', game.lastDailyDate === todayStr());
+    document.getElementById('hud-streak-val').textContent = game.dailyStreak || 0;
+  }
+
+  function syncWinterUI() {
+    const drillBtn = document.getElementById('btn-drill-ice');
+    const afkBtn = document.getElementById('btn-winter-afk');
+    if (game.loc === 'winter' && sim.state === 'idle') {
+      if (!game.iceHole.active) {
+        drillBtn.classList.remove('hidden');
+        afkBtn.classList.add('hidden');
+      } else {
+        drillBtn.classList.add('hidden');
+        afkBtn.classList.remove('hidden');
+        afkBtn.innerHTML = game.iceHole.afkRig
+          ? '<span>🚩</span><span>ПОСТАВИТЬ СНОВА (АФК)</span>'
+          : '<span>🎣</span><span>ПОСТАВИТЬ УДОЧКУ (АФК)</span>';
+      }
+    } else {
+      drillBtn.classList.add('hidden');
+      afkBtn.classList.add('hidden');
+    }
+  }
+
+  function syncQuickControls() {
+    const chum = CHUMS.find(c => c.id === game.chum) || CHUMS[0];
+    document.getElementById('quick-chum-icon').textContent = chum.icon;
+    document.getElementById('quick-chum-label').textContent = chum.name.split(' ')[0];
+    const rodBtn = document.getElementById('btn-quick-rod');
+    if (game.loc === 'winter') {
+      game.activeGear = 'float';
+      document.getElementById('quick-rod-icon').textContent = '🎣';
+      document.getElementById('quick-rod-label').textContent = 'ПОПЛАВОК';
+      if (rodBtn) rodBtn.style.opacity = '0.72';
+    } else {
+      const isSpin = game.activeGear === 'spin' && game.spinRodLv > 0;
+      document.getElementById('quick-rod-icon').textContent = isSpin ? '🌀' : '🎣';
+      document.getElementById('quick-rod-label').textContent = isSpin ? 'СПИННИНГ' : 'ПОПЛАВОК';
+      if (rodBtn) rodBtn.style.opacity = '1';
+    }
+  }
+
+  function syncHomeUI() {
+    const { cur, next } = getCatStage();
+    document.getElementById('home-cat-title').textContent = `Стадия ${cur.stage}: ${cur.title}`;
+    document.getElementById('home-cat-name-badge').textContent = game.catName;
+    document.getElementById('home-feeds-val').textContent = game.cat.feeds;
+    document.getElementById('home-qual-val').textContent = game.cat.qual;
+    if (next) {
+      document.getElementById('home-feeds-req').textContent = next.reqFeeds;
+      document.getElementById('home-qual-req').textContent = next.reqQual;
+      const pct = Math.min(100, Math.round(Math.min(game.cat.feeds / next.reqFeeds, game.cat.qual / Math.max(1, next.reqQual)) * 100));
+      document.getElementById('home-cat-bar').style.width = `${Math.max(8, pct)}%`;
+    } else {
+      document.getElementById('home-feeds-req').textContent = 'МАКС';
+      document.getElementById('home-qual-req').textContent = 'МАКС';
+      document.getElementById('home-cat-bar').style.width = '100%';
+    }
+    const petBonus = game.ownedShop.includes('ceramic_bowl') ? 7 : 5;
+    document.getElementById('pet-badge-jl').textContent = game.cat.pettedToday ? '✓' : `♥ +${petBonus}`;
+    document.getElementById('btn-home-pet').disabled = game.cat.pettedToday;
+    document.getElementById('play-badge-jl').textContent = game.cat.playedToday ? '✓' : '+10';
+    document.getElementById('btn-home-play').disabled = game.cat.playedToday;
+    document.getElementById('btn-home-feed').disabled = game.cat.fedToday || game.basket.length === 0;
+    document.getElementById('btn-home-feed-text').textContent = game.cat.fedToday ? 'СЫТ СЕГОДНЯ ✓' : `ПОКОРМИТЬ (${game.basket.length})`;
+    document.getElementById('home-cat-speech').textContent = game.cat.fedToday
+      ? 'Мррр... я сыт и счастлив! Пора спать 💤'
+      : game.basket.length > 0 ? 'Мяу! Пахнет свежей рыбкой! 🐟' : 'Мяу! Поймай мне свежую рыбку 🐟';
+  }
+
+  function renderQuestsTab() {
+    ensureQuests();
+    document.getElementById('quests-tab-day-num').textContent = game.day;
+    document.getElementById('quests-tab-streak').textContent = game.dailyStreak || 0;
+    const claimedCnt = game.dailyQuests.filter(q => q.claimed).length;
+    document.getElementById('quests-tab-badge').textContent = `${claimedCnt}/${game.dailyQuests.length}`;
+
+    const bonuses = document.getElementById('quests-bonuses');
+    bonuses.innerHTML = `<div style="font-size:11px;font-weight:900;color:#be5b22;">Активные бонусы:</div>
+      <div style="font-size:11px;font-weight:700;color:#7c6654;">• Погода: ${WEATHERS.find(w=>w.id===game.weather).name} • Удочка: Ур.${game.floatRodLv} • Спиннинг: ${game.spinRodLv > 0 ? 'Ур.'+game.spinRodLv : 'Нет'}</div>`;
+
+    const renderList = (elId, list) => {
+      const box = document.getElementById(elId); box.innerHTML = '';
+      list.forEach(q => {
+        const done = q.progress >= q.target;
+        const card = document.createElement('div');
+        card.className = 'paper-card item-card';
+        card.innerHTML = `<div><div style="font-size:12px;font-weight:900;">${q.title}</div><div style="font-size:10px;color:#7c6654;">Прогресс: ${q.progress}/${q.target}</div></div>` +
+          (q.claimed ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;border-color:#a3c4a5;">✓</span>'
+            : done ? `<button class="tactile-btn btn-primary">+${q.reward} ЖЛ</button>`
+            : `<span style="font-size:10px;font-weight:900;color:#7c6654;">+${q.reward} ЖЛ</span>`);
+        const btn = card.querySelector('button');
+        if (btn) btn.onclick = () => { q.claimed = true; game.jl += q.reward; audio.coin(); persistGame(); syncHUD(); renderQuestsTab(); showToast(`+${q.reward} ЖЛ!`); };
+        box.appendChild(card);
+      });
+    };
+    renderList('daily-quests-list', game.dailyQuests);
+    renderList('eternal-quests-list', game.eternalQuests);
+  }
+
+  function renderShopTab() {
+    document.getElementById('shop-owned-count').textContent = `${game.ownedShop.length}/${SHOP_ITEMS.length}`;
+    const list = document.getElementById('shop-list'); list.innerHTML = '';
+    const addCard = (icon, title, desc, actionHtml, onClick) => {
+      const card = document.createElement('div'); card.className = 'paper-card item-card';
+      card.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:22px;">${icon}</span><div style="min-width:0;"><div style="font-size:12px;font-weight:900;">${title}</div><div style="font-size:10px;color:#7c6654;">${desc}</div></div></div>${actionHtml}`;
+      const btn = card.querySelector('button');
+      if (btn && onClick) btn.onclick = onClick;
+      list.appendChild(card);
+    };
+
+    if (shopSub === 'rods') {
+      const nextF = FLOAT_RODS[game.floatRodLv];
+      addCard('🎣', `Поплавочная: ${FLOAT_RODS[game.floatRodLv-1].name}`, nextF ? `След: ${nextF.name} (${nextF.desc})` : 'Максимальный уровень!',
+        nextF ? `<button class="tactile-btn btn-primary">${nextF.cost} ЖЛ</button>` : '<span class="badge-pill">МАКС</span>',
+        () => { if (game.jl < nextF.cost) return showToast('Не хватает ЖЛ!'); game.jl -= nextF.cost; game.floatRodLv++; audio.coin(); persistGame(); syncHUD(); renderShopTab(); });
+      const nextS = SPIN_RODS[game.spinRodLv + 1];
+      addCard('🌀', `Спиннинг: ${SPIN_RODS[game.spinRodLv].name}`, nextS ? `След: ${nextS.name} (${nextS.desc})` : 'Максимальный уровень!',
+        nextS ? `<button class="tactile-btn btn-primary">${nextS.cost} ЖЛ</button>` : '<span class="badge-pill">МАКС</span>',
+        () => { if (game.jl < nextS.cost) return showToast('Не хватает ЖЛ!'); game.jl -= nextS.cost; game.spinRodLv++; audio.coin(); persistGame(); syncHUD(); renderShopTab(); });
+    } else if (shopSub === 'goods') {
+      SHOP_ITEMS.forEach(it => {
+        const owned = game.ownedShop.includes(it.id);
+        addCard(it.icon, it.name, it.desc,
+          owned ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;border-color:#a3c4a5;">Есть</span>'
+                : `<button class="tactile-btn btn-primary">${it.cost} ЖЛ</button>`,
+          () => { if (game.jl < it.cost) return showToast('Не хватает ЖЛ!'); game.jl -= it.cost; game.ownedShop.push(it.id); audio.coin(); persistGame(); syncHUD(); renderShopTab(); });
+      });
+    } else if (shopSub === 'skins') {
+      CAT_SKINS.forEach(sk => {
+        const owned = game.ownedSkins.includes(sk.id);
+        const eq = game.equippedSkins[sk.slot] === sk.id;
+        addCard(sk.icon, sk.name, sk.desc,
+          eq ? '<button class="tactile-btn btn-sage">Снять ✓</button>'
+             : owned ? '<button class="tactile-btn btn-soft">Надеть</button>'
+                     : `<button class="tactile-btn btn-primary">${sk.cost} ЖЛ</button>`,
+          () => {
+            if (!owned) {
+              if (game.jl < sk.cost) return showToast('Не хватает ЖЛ!');
+              game.jl -= sk.cost;
+              game.ownedSkins.push(sk.id);
+              game.equippedSkins[sk.slot] = sk.id;
+              audio.coin();
+              showToast(`Надето: ${sk.name}!`);
+            } else if (eq) {
+              game.equippedSkins[sk.slot] = null;
+              showToast(`Снято: ${sk.name}`);
+            } else {
+              game.equippedSkins[sk.slot] = sk.id;
+              showToast(`Надето: ${sk.name}!`);
+            }
+            persistGame(); syncHUD(); renderShopTab();
+          });
+      });
+    } else if (shopSub === 'baits') {
+      BAITS.forEach(b => {
+        const owned = game.ownedBaits.includes(b.id);
+        const eq = (b.type === 'float' ? game.floatBait : game.spinBait) === b.id;
+        addCard(b.icon, b.name, `${b.type === 'float' ? 'Поплавок' : 'Спиннинг'} • ${b.desc}`,
+          eq ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;">Выбрано</span>'
+             : owned ? '<button class="tactile-btn btn-soft">Взять</button>'
+                     : `<button class="tactile-btn btn-primary">${b.cost} ЖЛ</button>`,
+          () => {
+            if (!owned) { if (game.jl < b.cost) return showToast('Не хватает ЖЛ!'); game.jl -= b.cost; game.ownedBaits.push(b.id); audio.coin(); }
+            if (b.type === 'float') game.floatBait = b.id; else game.spinBait = b.id;
+            persistGame(); syncHUD(); renderShopTab();
+          });
+      });
+    } else if (shopSub === 'chums') {
+      CHUMS.forEach(c => {
+        const owned = game.ownedChums.includes(c.id);
+        const eq = game.chum === c.id;
+        addCard(c.icon, c.name, c.desc,
+          eq ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;">Выбрано</span>'
+             : owned ? '<button class="tactile-btn btn-soft">Взять</button>'
+                     : `<button class="tactile-btn btn-primary">${c.cost} ЖЛ</button>`,
+          () => {
+            if (!owned) { if (game.jl < c.cost) return showToast('Не хватает ЖЛ!'); game.jl -= c.cost; game.ownedChums.push(c.id); audio.coin(); }
+            game.chum = c.id; persistGame(); syncHUD(); syncQuickControls(); renderShopTab();
+          });
+      });
+    } else if (shopSub === 'locs') {
+      ACCESS_ITEMS.forEach(a => {
+        const owned = game.unlockedLocs.includes(a.locId);
+        addCard(a.icon, a.name, a.desc,
+          owned ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;">Открыто</span>'
+                : `<button class="tactile-btn btn-primary">${a.cost} ЖЛ</button>`,
+          () => { if (game.jl < a.cost) return showToast('Не хватает ЖЛ!'); game.jl -= a.cost; game.unlockedLocs.push(a.locId); audio.coin(); persistGame(); syncHUD(); renderShopTab(); showToast('Локация открыта!'); });
+      });
+    }
+  }
+
+  function renderAlbum() {
+    const grid = document.getElementById('album-grid'); grid.innerHTML = '';
+    let medals = 0;
+    FISH_LIST.forEach(f => {
+      const rec = game.album[f.id] || { bronze: false, silver: false, gold: false, maxKg: 0, count: 0 };
+      const seen = rec.bronze || rec.silver || rec.gold;
+      if (rec.bronze) medals++; if (rec.silver) medals++; if (rec.gold) medals++;
+      const locObj = LOCATIONS.find(l => l.id === f.loc);
+      const rar = RARITY[f.rarity];
+      const card = document.createElement('div');
+      card.className = 'paper-card';
+      card.style.padding = '8px';
+      if (!seen) card.style.opacity = '0.68';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:9px; font-weight:900;">
+          <span style="color:#7c6654;">${locObj.icon} ${locObj.name}</span>
+          <span style="background:${rar.bg};color:${rar.fg};padding:1px 5px;border-radius:99px;">${rar.label}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin:6px 0;">
+          <span style="font-size:24px;">${seen ? f.emoji : '❓'}</span>
+          <div style="min-width:0;">
+            <div style="font-size:11px; font-weight:900;">${seen ? f.name : 'Не открыта'}</div>
+            <div style="font-size:9px; color:#7c6654;">${seen ? `Макс: ${rec.maxKg} кг` : `База: ${f.value} ЖЛ`}</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; font-size:9px; font-weight:900; text-align:center;">
+          <div style="border-radius:6px; padding:2px; background:${rec.bronze ? '#fef3c7' : '#f2ebe0'};">🥉10</div>
+          <div style="border-radius:6px; padding:2px; background:${rec.silver ? '#e2e8f0' : '#f2ebe0'};">🥈25</div>
+          <div style="border-radius:6px; padding:2px; background:${rec.gold ? '#fef08a' : '#f2ebe0'};">🥇50</div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    document.getElementById('album-progress-pill').textContent = `${medals}/${FISH_LIST.length * 3}`;
+  }
+
+  function syncSettingsTab() {
+    document.getElementById('set-cat-name').value = game.catName;
+    document.getElementById('set-sound-toggle').checked = game.cfg.sound;
+    document.getElementById('set-music-vol').value = game.cfg.musicVol;
+    document.getElementById('set-music-vol-val').textContent = `${game.cfg.musicVol}%`;
+    document.getElementById('set-sfx-vol').value = game.cfg.sfxVol;
+    document.getElementById('set-sfx-vol-val').textContent = `${game.cfg.sfxVol}%`;
+    document.getElementById('set-hints-toggle').checked = game.cfg.hints;
+    document.getElementById('set-vibro-toggle').checked = game.cfg.vibro;
+    document.getElementById('set-notif-toggle').checked = game.cfg.notifications !== false;
+  }
+
+  function closeLocationsDrawer() { document.getElementById('locations-drawer').classList.remove('open'); }
+  function toggleLocationsDrawer() {
+    const drawer = document.getElementById('locations-drawer');
+    if (drawer.classList.contains('open')) { closeLocationsDrawer(); return; }
+    const list = document.getElementById('locations-list'); list.innerHTML = '';
+    const entries = [
+      { id: 'home',   name: 'Дом',          icon: '🏠', isHome: true, open: true },
+      { id: 'river',  name: 'Река',         icon: '🌿', open: true },
+      { id: 'lake',   name: 'Лесное озеро', icon: '🌲', open: game.unlockedLocs.includes('lake') },
+      { id: 'winter', name: 'Зимний лес',   icon: '❄️', open: game.unlockedLocs.includes('winter') },
+      { id: 'sea',    name: 'Море',         icon: '⛵', open: game.unlockedLocs.includes('sea') }
+    ];
+    entries.forEach(ent => {
+      const isCur = ent.isHome ? game.tab === 'home' : (game.tab === 'river' && game.loc === ent.id);
+      const btn = document.createElement('button');
+      btn.className = `loc-drawer-item ${isCur ? 'active' : ''} ${ent.open ? '' : 'locked'}`;
+      btn.innerHTML = `<span>${ent.icon} ${ent.name}</span><span>${ent.open ? (isCur ? '✓' : '') : '🔒'}</span>`;
+      btn.onclick = () => {
+        if (!ent.open) { showToast('Откройте локацию в МАГАЗИНЕ → Карты'); return; }
+        if (sim.state !== 'idle') { showToast('Сначала закончи текущий заброс'); return; }
+        closeLocationsDrawer();
+        if (ent.isHome) switchTab('home');
+        else {
+          game.loc = ent.id;
+          if (ent.id === 'winter') game.activeGear = 'float';
+          persistGame();
+          switchTab('river');
+          syncQuickControls();
+          syncWinterUI();
+          audio.startMusic(ent.id);
+        }
+      };
+      list.appendChild(btn);
+    });
+    drawer.classList.add('open');
+  }
+
+  function switchTab(tab) {
+    game.tab = tab; persistGame(); closeLocationsDrawer();
+    ['river', 'home', 'quests', 'shop', 'album', 'settings'].forEach(t => {
+      document.getElementById(`screen-${t}`).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'river')    { syncQuickControls(); syncWinterUI(); audio.startMusic(game.loc); }
+    if (tab === 'home')     { syncHomeUI(); audio.startMusic('home'); }
+    if (tab === 'quests')   renderQuestsTab();
+    if (tab === 'shop')     renderShopTab();
+    if (tab === 'album')    renderAlbum();
+    if (tab === 'settings') syncSettingsTab();
+    syncHUD();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('btn-dock-locations').addEventListener('click', toggleLocationsDrawer);
+    document.getElementById('locations-drawer').addEventListener('click', e => { if (e.target.id === 'locations-drawer') closeLocationsDrawer(); });
+
+    document.querySelectorAll('.shop-subtab').forEach(b => {
+      b.addEventListener('click', () => {
+        shopSub = b.dataset.sub;
+        document.querySelectorAll('.shop-subtab').forEach(x => x.classList.toggle('active', x === b));
+        renderShopTab();
+      });
+    });
+
+    document.getElementById('btn-reroll-eternal').addEventListener('click', () => {
+      if (game.jl < 100) { showToast('Нужно 100 ЖЛ для обновления!'); return; }
+      game.jl -= 100;
+      game.eternalQuests = [];
+      ensureQuests();
+      audio.coin(); persistGame(); syncHUD(); renderQuestsTab();
+      showToast('Вечные задания обновлены!');
+    });
+
+    const rBox = document.getElementById('river-canvas-box');
+    let pStartY = null;
+    rBox.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || e.target.closest('#spin-wheel')) return;
+      audio.unlock();
+      if (sim.state === 'reeling') { sim.holding = true; return; }
+      if (sim.state === 'bite') { enterReeling(); return; }
+      pStartY = e.clientY;
+    });
+    window.addEventListener('pointerup', e => {
+      if (sim.state === 'reeling') { sim.holding = false; return; }
+      if (pStartY !== null && sim.state === 'idle') {
+        const dy = pStartY - e.clientY;
+        const rect = rBox.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+        if (dy > 24 || (Math.abs(dy) < 12 && ny > 0.36 && ny < 0.78)) startCast(nx, ny);
+      }
+      pStartY = null;
+    });
+
+    document.getElementById('btn-bite-tap').addEventListener('click', e => { e.stopPropagation(); if (sim.state === 'bite') enterReeling(); });
+    document.getElementById('btn-drill-ice').addEventListener('click', () => {
+      audio.drill(); triggerShake();
+      game.iceHole.active = true; game.iceHole.catchesLeft = 5; game.iceHole.afkRig = false; game.iceHole.flagUp = false;
+      game.stats.holesDrilled = (game.stats.holesDrilled || 0) + 1;
+      persistGame(); syncWinterUI();
+      showToast('🧊 Лунка пробурена!');
+    });
+
+    document.getElementById('btn-winter-afk').addEventListener('click', () => {
+      if (!game.iceHole.active || sim.state !== 'idle') return;
+      game.iceHole.afkRig = true;
+      game.iceHole.flagUp = false;
+      game.activeGear = 'float';
+      if (!game.ownedBaits.includes('winter_bait')) game.ownedBaits.push('winter_bait');
+      game.floatBait = 'winter_bait';
+      persistGame();
+      syncWinterUI();
+      startCast(game.iceHole.x, game.iceHole.y);
+      showToast('🎣 Поставушка в лунке! Ждём поднятия флажка...');
+    });
+
+    const wheel = document.getElementById('spin-wheel'), handle = document.getElementById('spin-wheel-handle');
+    wheel.addEventListener('pointermove', e => {
+      if (e.buttons !== 1 && e.pointerType === 'mouse') return;
+      const r = wheel.getBoundingClientRect();
+      const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+      if (sim.spinLastPointerAngle !== null) {
+        let delta = ang - sim.spinLastPointerAngle;
+        if (delta > Math.PI) delta -= Math.PI * 2;
+        if (delta < -Math.PI) delta += Math.PI * 2;
+        sim.spinAngularVel = Math.min(10, Math.abs(delta) * 28);
+        handle.style.left = `${40 + Math.cos(ang) * 32}px`;
+        handle.style.top = `${40 + Math.sin(ang) * 32}px`;
+      }
+      sim.spinLastPointerAngle = ang;
+    });
+    wheel.addEventListener('pointerup', () => { sim.spinLastPointerAngle = null; });
+    wheel.addEventListener('pointerleave', () => { sim.spinLastPointerAngle = null; });
+
+    document.getElementById('btn-quick-chum').addEventListener('click', () => {
+      if (sim.state !== 'idle') return;
+      game.chum = game.ownedChums[(game.ownedChums.indexOf(game.chum) + 1) % game.ownedChums.length];
+      persistGame(); syncQuickControls();
+    });
+    document.getElementById('btn-quick-rod').addEventListener('click', () => {
+      if (sim.state !== 'idle') return;
+      if (game.loc === 'winter') {
+        game.activeGear = 'float';
+        persistGame();
+        syncQuickControls();
+        showToast('На льду нельзя ловить на спиннинг! Используй поплавок');
+        return;
+      }
+      if (game.spinRodLv <= 0) { shopSub = 'rods'; switchTab('shop'); return; }
+      game.activeGear = game.activeGear === 'float' ? 'spin' : 'float';
+      persistGame(); syncQuickControls();
+    });
+
+    document.getElementById('btn-home-pet').addEventListener('click', () => {
+      if (game.cat.pettedToday) return;
+      const bonus = game.ownedShop.includes('ceramic_bowl') ? 7 : 5;
+      game.cat.pettedToday = true; game.cat.moodJump = 1.4; game.jl += bonus;
+      spawnHearts(6); advanceQuest('care_cat', 1); audio.purr(); audio.coin();
+      persistGame(); syncHUD(); syncHomeUI(); showToast(`♥ +${bonus} ЖЛ`);
+    });
+    document.getElementById('btn-home-play').addEventListener('click', () => {
+      if (game.cat.playedToday) return;
+      game.cat.playedToday = true; game.cat.moodJump = 2.0; game.jl += 10; game.cat.qual += 15;
+      spawnHearts(8); advanceQuest('care_cat', 1); audio.purr(); audio.coin();
+      persistGame(); syncHUD(); syncHomeUI(); showToast('🧶 +10 ЖЛ и +15 к росту!');
+    });
+    document.getElementById('btn-home-feed').addEventListener('click', () => {
+      if (game.cat.fedToday || game.basket.length === 0) return;
+      let baseJl = 0, totalQual = 0; const count = game.basket.length;
+      game.basket.forEach(f => { baseJl += f.value; totalQual += f.qual; });
+      let albumJl = 0;
+      Object.entries(game.album).forEach(([fid, rec]) => {
+        ['bronze', 'silver', 'gold'].forEach(t => {
+          const k = `${fid}_${t}`;
+          if (rec[t] && !game.paidBadges[k]) { game.paidBadges[k] = true; albumJl += t === 'bronze' ? 10 : t === 'silver' ? 25 : 50; }
+        });
+      });
+      lastFeedJl = baseJl + albumJl;
+      game.jl += lastFeedJl; game.cat.feeds += 1; game.cat.qual += totalQual; game.cat.fedToday = true; game.basket = [];
+      spawnHearts(10); advanceQuest('feed_cat', 1); audio.purr(); audio.coin();
+      persistGame(); syncHUD(); syncHomeUI();
+
+      document.getElementById('feed-cat-name').textContent = game.catName;
+      document.getElementById('feed-desc').textContent = `Скормлено рыб: ${count} шт.`;
+      document.getElementById('feed-base-jl').textContent = baseJl;
+      document.getElementById('feed-album-jl').textContent = albumJl;
+      document.getElementById('feed-total-jl').textContent = lastFeedJl;
+      document.getElementById('feed-qual-pts').textContent = totalQual;
+
+      const elapsed = Date.now() - (game.lastDoubleFeedTs || 0);
+      const dblBtn = document.getElementById('btn-double-bonus');
+      if (elapsed >= DOUBLE_CD_MS) {
+        dblBtn.disabled = false;
+        document.getElementById('double-bonus-text').textContent = `✨ ×2 ЖЛ за кормление (+${lastFeedJl})`;
+      } else {
+        const leftMin = Math.ceil((DOUBLE_CD_MS - elapsed) / 60000);
+        dblBtn.disabled = true;
+        document.getElementById('double-bonus-text').textContent = `⏳ ×2 ЖЛ через ${leftMin} мин`;
+      }
+      document.getElementById('modal-feed-summary').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-double-bonus').addEventListener('click', () => {
+      if (Date.now() - (game.lastDoubleFeedTs || 0) < DOUBLE_CD_MS) return;
+      game.lastDoubleFeedTs = Date.now();
+      game.jl += lastFeedJl;
+      audio.coin(); persistGame(); syncHUD();
+      document.getElementById('btn-double-bonus').disabled = true;
+      document.getElementById('double-bonus-text').textContent = `Начислено +${lastFeedJl} ЖЛ ✓`;
+    });
+
+    document.getElementById('btn-home-sleep').addEventListener('click', () => {
+      game.day += 1; game.daySec = 0; game.cat.fedToday = false; game.cat.pettedToday = false; game.cat.playedToday = false;
+      game.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)].id;
+      game.dailyQuests = []; ensureQuests(); game.iceHole.active = false; game.iceHole.afkRig = false; game.iceHole.flagUp = false;
+      persistGame(); syncHUD(); syncHomeUI(); syncWinterUI();
+      showToast(`Доброе утро! День ${game.day} 🌅`);
+    });
+
+    document.getElementById('btn-close-feed').addEventListener('click', () => document.getElementById('modal-feed-summary').classList.add('hidden'));
+    document.getElementById('btn-close-catch').addEventListener('click', () => document.getElementById('modal-catch').classList.add('hidden'));
+
+    document.getElementById('btn-open-daily').addEventListener('click', () => {
+      const grid = document.getElementById('daily-grid'); grid.innerHTML = '';
+      const canClaim = game.lastDailyDate !== todayStr();
+      const curDay = (game.dailyStreak % 7) + (canClaim ? 1 : 0);
+      document.getElementById('daily-streak-badge').textContent = `🔥 ${game.dailyStreak || 0} дн.`;
+      DAILY_REWARDS.forEach(r => {
+        const claimed = r.day <= game.dailyStreak && !(canClaim && r.day === curDay);
+        const isToday = canClaim && r.day === curDay;
+        grid.innerHTML += `<div style="border-radius:12px;padding:7px 2px;text-align:center;border:2px solid ${isToday ? '#e07a3f' : claimed ? '#a3c4a5' : '#e0ccb0'};background:${isToday ? '#fff7e2' : claimed ? '#e3f0e3' : '#f5ede0'};"><div style="font-size:9px;font-weight:900;">Д.${r.day}</div><div style="font-size:17px;">${r.icon}</div><div style="font-size:9px;font-weight:900;">${r.label}</div></div>`;
+      });
+      const btn = document.getElementById('btn-claim-daily');
+      btn.disabled = !canClaim; btn.textContent = canClaim ? `Забрать награду дня ${curDay}` : 'Награда получена ✓';
+      document.getElementById('modal-daily').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-daily').addEventListener('click', () => document.getElementById('modal-daily').classList.add('hidden'));
+    document.getElementById('btn-claim-daily').addEventListener('click', () => {
+      if (game.lastDailyDate === todayStr()) return;
+      game.dailyStreak = (game.dailyStreak % 7) + 1; game.lastDailyDate = todayStr();
+      const r = DAILY_REWARDS[game.dailyStreak - 1];
+      if (r.type === 'jl') game.jl += r.val;
+      if (r.type === 'chum' && !game.ownedChums.includes(r.val)) game.ownedChums.push(r.val);
+      if (r.type === 'shop' && !game.ownedShop.includes(r.val)) game.ownedShop.push(r.val);
+      audio.coin(); persistGame(); syncHUD(); document.getElementById('modal-daily').classList.add('hidden');
+      showToast(`Получено: ${r.label}!`);
+    });
+
+    document.getElementById('btn-open-ach').addEventListener('click', () => {
+      const list = document.getElementById('ach-list'); list.innerHTML = '';
+      ACHIEVEMENTS.forEach(a => {
+        const val = a.stat === 'totalFeeds' ? game.cat.feeds : a.stat === 'shopCount' ? game.ownedShop.length : (game.stats[a.stat] || 0);
+        const prog = Math.min(a.target, val), done = prog >= a.target, claimed = Boolean(game.achClaimed[a.id]);
+        const row = document.createElement('div'); row.className = 'paper-card item-card';
+        row.innerHTML = `<div><div style="font-size:12px;font-weight:900;">${a.title}</div><div style="font-size:10px;color:#7c6654;">${a.desc} (${prog}/${a.target})</div></div>` +
+          (claimed ? '<span class="badge-pill" style="background:#e3f0e3;color:#2f5732;border-color:#a3c4a5;">✓</span>'
+            : done ? `<button class="tactile-btn btn-primary">+${a.reward}</button>`
+            : `<span style="font-size:10px;font-weight:900;color:#7c6654;">+${a.reward} ЖЛ</span>`);
+        const btn = row.querySelector('button');
+        if (btn) btn.onclick = () => { game.achClaimed[a.id] = true; game.jl += a.reward; audio.coin(); persistGame(); syncHUD(); document.getElementById('modal-ach').classList.add('hidden'); };
+        list.appendChild(row);
+      });
+      document.getElementById('modal-ach').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-ach').addEventListener('click', () => document.getElementById('modal-ach').classList.add('hidden'));
+
+    document.getElementById('btn-open-basket').addEventListener('click', () => {
+      const list = document.getElementById('basket-list'); list.innerHTML = ''; let est = 0;
+      const mIcon = { bronze: '🥉', silver: '🥈', gold: '🥇' };
+      if (game.basket.length === 0) list.innerHTML = '<div style="text-align:center;font-size:12px;color:#7c6654;padding:24px 0;">Садок пуст. Поймай рыбку!</div>';
+      else game.basket.forEach(f => {
+        est += f.value;
+        list.innerHTML += `<div class="paper-card item-card"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">${f.emoji}</span><div><div style="font-size:12px;font-weight:900;">${mIcon[f.tier]} ${f.name}</div><div style="font-size:10px;color:#7c6654;">${f.weight} кг</div></div></div><span style="font-weight:900;color:#be5b22;">${f.value} ЖЛ</span></div>`;
+      });
+      document.getElementById('basket-modal-num').textContent = `${game.basket.length}/${getBasketCapacity()}`;
+      document.getElementById('basket-est-jl').textContent = est;
+      document.getElementById('modal-basket').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-basket').addEventListener('click', () => document.getElementById('modal-basket').classList.add('hidden'));
+
+    document.getElementById('set-music-vol').addEventListener('input', e => { document.getElementById('set-music-vol-val').textContent = `${e.target.value}%`; audio.musicVol = Number(e.target.value) / 100; });
+    document.getElementById('set-sfx-vol').addEventListener('input', e => { document.getElementById('set-sfx-vol-val').textContent = `${e.target.value}%`; audio.sfxVol = Number(e.target.value) / 100; });
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      const nm = document.getElementById('set-cat-name').value.trim(); if (nm) game.catName = nm;
+      game.cfg.sound = document.getElementById('set-sound-toggle').checked;
+      game.cfg.musicVol = Number(document.getElementById('set-music-vol').value);
+      game.cfg.sfxVol = Number(document.getElementById('set-sfx-vol').value);
+      game.cfg.hints = document.getElementById('set-hints-toggle').checked;
+      game.cfg.vibro = document.getElementById('set-vibro-toggle').checked;
+      game.cfg.notifications = document.getElementById('set-notif-toggle').checked;
+      audio.enabled = game.cfg.sound; audio.musicVol = game.cfg.musicVol / 100; audio.sfxVol = game.cfg.sfxVol / 100;
+      persistGame(); syncHUD(); syncHomeUI(); showToast('Настройки сохранены!');
+    });
+    document.getElementById('btn-export-save').addEventListener('click', () => {
+      const box = document.getElementById('save-io-box'); box.value = JSON.stringify(game); box.classList.remove('hidden'); box.select();
+      try { document.execCommand('copy'); } catch (_) {} showToast('Скопировано в буфер!');
+    });
+    document.getElementById('btn-import-save').addEventListener('click', () => {
+      document.getElementById('save-io-box').value = ''; document.getElementById('save-io-box').classList.remove('hidden'); document.getElementById('btn-apply-import').classList.remove('hidden');
+    });
+    document.getElementById('btn-apply-import').addEventListener('click', () => {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(JSON.parse(document.getElementById('save-io-box').value))); location.reload(); }
+      catch (_) { showToast('Неверный формат JSON!'); }
+    });
+    document.getElementById('btn-wipe-save').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
+
+    const closeIntro = useInput => {
+      audio.unlock();
+      if (useInput) { const nm = document.getElementById('intro-name-input').value.trim(); if (nm) game.catName = nm; }
+      game.introSeen = true; persistGame();
+      document.getElementById('modal-intro').classList.add('hidden');
+      audio.startMusic(game.loc); syncHUD(); syncHomeUI();
+    };
+    document.getElementById('btn-start-intro').addEventListener('click', () => closeIntro(true));
+    document.getElementById('btn-skip-intro').addEventListener('click', () => closeIntro(false));
+  }
+
+  let lastTs = 0;
+  function loop(ts) {
+    try {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (!isPaused()) {
+        game.daySec += dt;
+        if (game.daySec >= DAY_DURATION_SEC) {
+          game.day += 1; game.daySec = 0;
+          game.cat.fedToday = false; game.cat.pettedToday = false; game.cat.playedToday = false;
+          game.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)].id;
+          game.dailyQuests = []; ensureQuests(); persistGame();
+        }
+        syncHUD();
+      }
+      if (game.cat.moodJump > 0) game.cat.moodJump = Math.max(0, game.cat.moodJump - dt);
+      if (game.tab === 'river') { update(dt); renderRiverScene(); }
+      else if (game.tab === 'home') { renderHomeScene(dt); }
+    } catch (_) {}
+    requestAnimationFrame(loop);
+  }
+
+  function init() {
+    try {
+      audio.enabled = game.cfg.sound;
+      audio.musicVol = game.cfg.musicVol / 100;
+      audio.sfxVol = game.cfg.sfxVol / 100;
+      ensureQuests();
+      bindEvents();
+      switchTab(game.tab);
+      syncHUD();
+      renderRiverScene();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (game.tab === 'river') renderRiverScene();
+          else if (game.tab === 'home') renderHomeScene(0.016);
+        });
+        const rb = document.getElementById('river-canvas-box');
+        const hb = document.getElementById('home-canvas-wrap');
+        if (rb) ro.observe(rb);
+        if (hb) ro.observe(hb);
+      }
+
+      if (!game.introSeen) document.getElementById('modal-intro').classList.remove('hidden');
+      else audio.startMusic(game.loc);
+    } catch (_) {}
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
